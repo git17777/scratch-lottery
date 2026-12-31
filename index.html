@@ -218,7 +218,10 @@
   .play.layout-round .ball{ border-radius:14px; }
   .play.layout-arch .cell{ border-radius:20px 20px 9px 9px; }
   .play.layout-side{ display:grid; grid-template-columns:66px 1fr; column-gap:11px; }
-  .play.layout-side .lucky{ grid-row:1 / span 3; flex-direction:column; align-items:center; gap:9px; }
+  .play.layout-side .lucky{ grid-row:1 / span 3; flex-direction:column; align-items:center; gap:9px; min-width:0; }
+  .play.layout-side .balls{ flex-direction:column; align-items:center; flex:none; width:100%; }
+  .play.layout-side .ball{ flex:none; width:44px; height:44px; font-size:19px; }
+  .play.layout-side .lucky .cap{ padding:6px 7px; font-size:13px; }
   .play.layout-side .lucky .note{ margin-left:0; text-align:center; }
   .play.layout-side .play-div{ display:none; }
   .play.layout-side .my-head, .play.layout-side .grid{ grid-column:2; }
@@ -380,20 +383,21 @@
     padding:13px 12px 12px;
     user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
   }
-  .lucky{ display:flex; align-items:center; gap:10px; }
+  .lucky{ display:flex; align-items:center; gap:clamp(6px,2vw,10px); min-width:0; }
   .lucky .cap{
     flex:none; background:linear-gradient(180deg,#e0453a,#a3161c); color:#fff3d6;
     font-size:14px; font-weight:900; letter-spacing:2px; line-height:1.3; text-align:center;
     border-radius:9px; padding:7px 9px; box-shadow:0 3px 8px rgba(160,20,25,.35);
   }
-  .balls{ display:flex; gap:8px; }
+  .balls{ display:flex; gap:clamp(5px,1.8vw,8px); flex:1 1 auto; min-width:0; justify-content:center; }
   .ball{
-    width:47px;height:47px;border-radius:50%; display:grid; place-items:center;
-    font-size:21px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums;
+    flex:0 1 47px; width:47px; min-width:32px; aspect-ratio:1/1; height:auto;
+    border-radius:50%; display:grid; place-items:center;
+    font-size:clamp(16px,5vw,21px); line-height:1; font-weight:900; color:#fff; font-variant-numeric:tabular-nums;
     background:radial-gradient(circle at 32% 27%, #ff9a86, var(--red) 58%, #7d0e14);
     box-shadow:0 4px 10px rgba(160,20,25,.4), inset 0 -4px 7px rgba(0,0,0,.28), inset 0 2px 3px rgba(255,255,255,.5);
   }
-  .lucky .note{ margin-left:auto; text-align:right; font-size:11.5px; line-height:1.55; color:#92682c; }
+  .lucky .note{ margin-left:auto; flex:0 1 auto; min-width:0; text-align:right; font-size:clamp(10.5px,3vw,11.5px); line-height:1.55; color:#92682c; white-space:nowrap; }
   .lucky .note b{ color:var(--red); }
   .play-div{ border-top:2px dashed rgba(146,104,40,.4); margin:12px -12px 10px; position:relative; }
   .my-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:9px; }
@@ -422,6 +426,26 @@
     transform:rotate(10deg); background:rgba(255,255,255,.55);
   }
   .cell.dim{ opacity:.58; }
+  .cell .sym{ height:34px; display:grid; place-items:center; }
+  .cell .sym svg{ height:34px; width:auto; max-width:56px; display:block;
+    filter:drop-shadow(0 2px 3px rgba(120,60,0,.35)); }
+  .play.layout-wide .cell .sym, .play.layout-wide .cell .sym svg{ height:29px; }
+  .cell.hit.sym-hit{
+    background:linear-gradient(180deg,#fff8cf,#ffd968 70%,#ffb52e);
+    box-shadow:0 0 0 2px rgba(245,197,66,.9), 0 0 22px rgba(245,180,30,.75), 0 8px 18px rgba(217,154,22,.45);
+    animation:sympop .7s cubic-bezier(.2,1.6,.4,1);
+  }
+  .cell.hit.sym-hit .sym svg{ animation:symwiggle 1.1s ease-in-out .15s 3; transform-origin:50% 60%; }
+  .cell.hit.sym-hit::before{
+    content:"幸运符号"; position:absolute; top:4px; left:4px; z-index:1;
+    font-size:9.5px; font-weight:900; letter-spacing:.5px; color:#fff3d6;
+    background:linear-gradient(180deg,#e0453a,#a3161c); border-radius:4px; padding:1.5px 4px;
+    box-shadow:0 2px 5px rgba(160,20,25,.4);
+  }
+  @keyframes sympop{ 0%{transform:scale(.82) rotate(-3deg);} 55%{transform:scale(1.13) rotate(2deg);} 100%{transform:scale(1);} }
+  @keyframes symwiggle{ 0%,100%{transform:rotate(0) translateY(0);} 30%{transform:rotate(-9deg) translateY(-2px);} 65%{transform:rotate(8deg) translateY(1px);} }
+  td small{ color:var(--muted); font-size:11px; }
+  tr.subrow td{ color:#cbbfa5; font-style:italic; }
   @keyframes hitpop{ 0%{transform:scale(.9);} 55%{transform:scale(1.07);} 100%{transform:scale(1);} }
   #coat{
     position:absolute; inset:0; width:100%; height:100%; z-index:5;
@@ -536,12 +560,15 @@
     .t-title{ font-size:33px; letter-spacing:6px; }
     .denom b{ font-size:19px; } .denom .theme{ font-size:11px; letter-spacing:0; }
     .cell .num{ font-size:23px; } .cell .prz{ font-size:12px; }
-    .ball{ width:43px; height:43px; font-size:19px; }
+    .ball{ flex-basis:43px; font-size:18px; }
+    .lucky .cap{ font-size:12.5px; padding:6px 7px; letter-spacing:1px; }
+    .play{ padding:12px 10px 11px; }
     .stat b{ font-size:13.5px; }
     .balance .amt{ font-size:20px; }
   }
   @media (prefers-reduced-motion: reduce){
     .topup.show{ animation:none; } .cell.hit,.result.show{ animation:none; }
+    .cell.hit.sym-hit,.cell.hit.sym-hit .sym svg{ animation:none; }
     #coat{ transition:none; }
   }
 </style>
@@ -593,7 +620,7 @@
     <div class="placeholder" id="placeholder">
       <div class="ph-theme" id="phTheme">金玉满堂</div>
       <div class="ph-meta" id="phMeta"></div>
-      <p>选好样式和面值，买一张进入沉浸刮票<br>用手指或鼠标刮开银灰覆盖膜<br>全部区域刮完才会揭晓中没中</p>
+      <p>选好样式和面值，买一张进入沉浸刮票<br>用手指或鼠标刮开银灰覆盖膜<br>对上幸运号码、或刮到锦鲤等幸运符号即中奖<br>全部区域刮完才会揭晓中没中</p>
     </div>
 
     <div class="ticket" id="ticket" style="display:none">
@@ -606,12 +633,12 @@
         <div class="t-title" id="tTheme">金玉满堂</div>
         <div class="t-sub">
           <span class="maxprize" id="tMax"></span>
-          <span class="how">幸运号码对奖金 · 刮开覆盖膜</span>
+          <span class="how">幸运号码对奖金 · 刮到幸运符号也中奖</span>
         </div>
       </div>
       <div class="microtext" aria-hidden="true">ANTI-COUNTERFEIT · 模拟票样 · SECURITY PRINT · 模拟票样 · ANTI-COUNTERFEIT · 模拟票样 · SECURITY PRINT · 模拟票样 · ANTI-COUNTERFEIT · 模拟票样 ·</div>
       <div class="t-rule">
-        <div>刮开覆盖膜，如任意<b>「我的号码」</b>与<b>「幸运号码」</b>相同，即中该号码下方所示奖金（CNY）。</div>
+        <div>刮开覆盖膜，如任意<b>「我的号码」</b>与<b>「幸运号码」</b>相同，即中该号码下方所示奖金（CNY）；刮到<b>幸运符号</b>（锦鲤、元宝、福字、金蛋等）不用对号码，直接中该格奖金。</div>
         <div class="count" id="tCount"></div>
       </div>
 
@@ -696,26 +723,42 @@ var PLANS = {
 var DENOMS = [5,10,20,50];
 /* 8 款票面样式：只换外观与版式，概率只由面值决定 */
 var STYLES = [
-  { id:"haoyun",  name:"好运连连", tag:"红金铜钱 · 经典版", mark:"福", pat:"pat-coins",
+  { id:"haoyun", sym:"fu",  name:"好运连连", tag:"红金铜钱 · 经典版", mark:"福", pat:"pat-coins",
     layout:"layout-classic", layoutName:"经典三列", tone:"", c1:"#c1272d", c2:"#6d0c12" },
-  { id:"jinyu",   name:"金玉满堂", tag:"翡翠祥云 · 拱门格", mark:"玉", pat:"pat-clouds",
+  { id:"jinyu", sym:"ingot",   name:"金玉满堂", tag:"翡翠祥云 · 拱门格", mark:"玉", pat:"pat-clouds",
     layout:"layout-arch", layoutName:"拱门格", tone:"", c1:"#0e7a5f", c2:"#04382a" },
-  { id:"hongyun", name:"鸿运当头", tag:"朱红灯笼 · 大版面", mark:"鸿", pat:"pat-lanterns",
+  { id:"hongyun", sym:"lantern", name:"鸿运当头", tag:"朱红灯笼 · 大版面", mark:"鸿", pat:"pat-lanterns",
     layout:"layout-wide", layoutName:"四列大版", tone:"", c1:"#d43a1f", c2:"#701206" },
-  { id:"jinxiu",  name:"锦绣前程", tag:"靛蓝锦纹 · 花团锦簇", mark:"锦", pat:"pat-flowers",
+  { id:"jinxiu", sym:"fu",  name:"锦绣前程", tag:"靛蓝锦纹 · 花团锦簇", mark:"锦", pat:"pat-flowers",
     layout:"layout-classic", layoutName:"经典三列", tone:"", c1:"#2c3a75", c2:"#101736" },
-  { id:"long",    name:"中国龙",   tag:"玄黑描金 · 龙鳞纹", mark:"龙", pat:"pat-scales",
+  { id:"long", sym:"pearl",    name:"中国龙",   tag:"玄黑描金 · 龙鳞纹", mark:"龙", pat:"pat-scales",
     layout:"layout-side", layoutName:"侧栏幸运号", tone:"tone-dark", c1:"#26262e", c2:"#08080c" },
-  { id:"panda",   name:"熊猫宝贝", tag:"竹林清新 · 圆格版", mark:"熊", pat:"pat-bamboo",
+  { id:"panda", sym:"egg",   name:"熊猫宝贝", tag:"竹林清新 · 圆格版", mark:"熊", pat:"pat-bamboo",
     layout:"layout-round", layoutName:"圆格版", tone:"tone-mint", c1:"#3f7d4e", c2:"#173d24" },
-  { id:"xingkong",name:"璀璨星空", tag:"深紫星河 · 大版面", mark:"星", pat:"pat-stars",
+  { id:"xingkong", sym:"star",name:"璀璨星空", tag:"深紫星河 · 大版面", mark:"星", pat:"pat-stars",
     layout:"layout-wide", layoutName:"四列大版", tone:"tone-dark", c1:"#45307e", c2:"#120e33" },
-  { id:"jinli",   name:"锦鲤送福", tag:"橙金水波 · 侧栏版", mark:"鲤", pat:"pat-waves",
+  { id:"jinli", sym:"koi",   name:"锦鲤送福", tag:"橙金水波 · 侧栏版", mark:"鲤", pat:"pat-waves",
     layout:"layout-side", layoutName:"侧栏幸运号", tone:"", c1:"#e06a1b", c2:"#7a2808" }
 ];
 function styleById(id){
   for(var i=0;i<STYLES.length;i++) if(STYLES[i].id===id) return STYLES[i];
   return STYLES[1];
+}
+/* 幸运符号：刮到即中该格奖金，不用对号码。
+   中奖票中 30% 以幸运符号形式中奖、70% 以号码对中形式中奖，
+   奖级分布不变，综合返奖率保持约 64.6%。锦鲤占符号的一半，其余按样式。 */
+var SYMBOL_SHARE = 0.3;
+var SYMBOLS = {
+  koi:   { name:"锦鲤", svg:"<svg viewBox='0 0 72 44' role='img' aria-label='锦鲤'><path d='M16 22 L3 9 Q8 22 3 35 Z' fill='#e85d1f'/><path d='M13 22 Q28 5 52 9 Q67 13 69 22 Q67 31 52 35 Q28 39 13 22Z' fill='#f2762e'/><ellipse cx='38' cy='27' rx='15' ry='7' fill='#fff3e0' opacity='.85'/><circle cx='30' cy='16' r='5.5' fill='#c1272d'/><circle cx='46' cy='28' r='4' fill='#c1272d'/><path d='M34 32 Q40 40 48 38 Q42 33 38 30Z' fill='#e85d1f'/><path d='M55 12 Q60 22 55 32' fill='none' stroke='#c24e12' stroke-width='2.4'/><circle cx='60' cy='18' r='3.4' fill='#fff'/><circle cx='60.8' cy='18' r='1.9' fill='#33241a'/></svg>" },
+  ingot: { name:"元宝", svg:"<svg viewBox='0 0 72 48' role='img' aria-label='元宝'><path d='M8 22 Q36 36 64 22 L55 39 Q36 47 17 39Z' fill='#f5c542' stroke='#d99a16' stroke-width='2'/><ellipse cx='36' cy='19' rx='15' ry='8' fill='#ffdf8e' stroke='#d99a16' stroke-width='2'/><ellipse cx='36' cy='17' rx='8' ry='4' fill='#fff3b0'/></svg>" },
+  fu:    { name:"福字", svg:"<svg viewBox='0 0 48 48' role='img' aria-label='福字'><circle cx='24' cy='24' r='21' fill='#c1272d' stroke='#f5c542' stroke-width='2.5'/><text x='24' y='33' text-anchor='middle' font-size='24' font-weight='900' fill='#ffdf8e' font-family='STKaiti,KaiTi,serif'>福</text></svg>" },
+  egg:   { name:"金蛋", svg:"<svg viewBox='0 0 56 48' role='img' aria-label='金蛋'><ellipse cx='28' cy='27' rx='16' ry='19' fill='#f5c542' stroke='#d99a16' stroke-width='2'/><ellipse cx='22' cy='19' rx='5' ry='8' fill='#fff3b0' opacity='.9'/><path d='M46 6 l1.8 4.2 L52 12 l-4.2 1.8 L46 18 l-1.8-4.2 L40 12 l4.2-1.8Z' fill='#e8a91c'/></svg>" },
+  lantern:{ name:"灯笼", svg:"<svg viewBox='0 0 52 52' role='img' aria-label='灯笼'><rect x='20' y='3' width='12' height='5' rx='2' fill='#d99a16'/><ellipse cx='26' cy='25' rx='17' ry='18' fill='#d43a1f' stroke='#a3161c' stroke-width='1.6'/><path d='M26 7 Q14 25 26 43 M26 7 Q38 25 26 43 M26 7 L26 43' fill='none' stroke='#ffb52e' stroke-width='1.8'/><rect x='20' y='42' width='12' height='5' rx='2' fill='#d99a16'/><path d='M26 47 L26 51' stroke='#d99a16' stroke-width='2.4'/></svg>" },
+  star:  { name:"幸运星", svg:"<svg viewBox='0 0 52 50' role='img' aria-label='幸运星'><polygon points='26,3 32,18 48,19 36,29 40,45 26,36 12,45 16,29 4,19 20,18' fill='#ffd968' stroke='#e8a91c' stroke-width='2.2' stroke-linejoin='round'/></svg>" },
+  pearl: { name:"龙珠", svg:"<svg viewBox='0 0 52 50' role='img' aria-label='龙珠'><circle cx='26' cy='25' r='19' fill='#1f8a70' stroke='#f5c542' stroke-width='2.5'/><path d='M14 30 Q26 14 38 28 Q30 38 20 34' fill='none' stroke='#b8f0dc' stroke-width='3' stroke-linecap='round'/><circle cx='19' cy='16' r='4' fill='#eafff6' opacity='.9'/></svg>" }
+};
+function pickSymbol(style){
+  return Math.random() < 0.5 ? "koi" : (style.sym || "koi");
 }
 function cellsFor(price, style){
   var base = PLANS[price].cells;
@@ -738,12 +781,15 @@ function tiersFor(price){
   var plan = PLANS[price];
   var winProb = BASE_TIERS.reduce(function(s,t){ return s+t.prob; },0) + plan.topProb;
   var tiers = [{ prize:0, prob:100-winProb }];
-  BASE_TIERS.forEach(function(t){ tiers.push({ prize:t.mult*price, prob:t.prob }); });
-  tiers.push({ prize:plan.top, prob:plan.topProb, top:true });
+  BASE_TIERS.forEach(function(t){ tiers.push({ prize:t.mult*price, prob:t.prob, symProb:t.prob*SYMBOL_SHARE }); });
+  tiers.push({ prize:plan.top, prob:plan.topProb, symProb:plan.topProb*SYMBOL_SHARE, top:true });
   return tiers;
 }
 function rtpFor(price){
   return tiersFor(price).reduce(function(s,t){ return s + t.prize*t.prob; },0) / price;
+}
+function symbolWinRateFor(price){
+  return tiersFor(price).reduce(function(s,t){ return s + (t.symProb||0); },0);
 }
 function winRateFor(price){
   return tiersFor(price).reduce(function(s,t){ return s + (t.prize>0 ? t.prob : 0); },0);
@@ -855,10 +901,13 @@ function makeTicket(price, styleId){
   var lucky = pool.slice(0, plan.lucky);
   var others = pool.slice(plan.lucky);
   var winIdx = prize > 0 ? Math.floor(Math.random()*cellCount) : -1;
+  var winSymbol = (prize > 0 && Math.random() < SYMBOL_SHARE) ? pickSymbol(style) : null;
   var decoyMults = [1,1,1,2,2,5,5,10,10,20,50,100,500];
   var cells = [];
   for(var i=0;i<cellCount;i++){
-    if(i === winIdx){
+    if(i === winIdx && winSymbol){
+      cells.push({ num:0, symbol:winSymbol, prize:prize, hit:true });
+    }else if(i === winIdx){
       cells.push({ num:lucky[Math.floor(Math.random()*lucky.length)], prize:prize, hit:true });
     }else{
       cells.push({ num:others[i],
@@ -869,7 +918,7 @@ function makeTicket(price, styleId){
   var now = new Date();
   var dateStr = "" + now.getFullYear() + pad2(now.getMonth()+1) + pad2(now.getDate());
   return {
-    price:price, style:style.id, prize:prize, lucky:lucky, cells:cells, settled:false,
+    price:price, style:style.id, prize:prize, symbol:winSymbol, lucky:lucky, cells:cells, settled:false,
     serial:"No." + dateStr + "-" + pad2(price) + "-" + randDigits(8),
     issue:"第" + dateStr + "期",
     code:randDigits(12)
@@ -953,7 +1002,7 @@ function renderStats(){
 }
 function fmtProb(p){
   if(p >= 1) return p.toFixed(2) + "%";
-  return p.toFixed(5).replace(/0+$/,"").replace(/\.$/,"") + "%";
+  return p.toFixed(6).replace(/0+$/,"").replace(/\.$/,"") + "%";
 }
 function fmtOdds(p){
   var o = 100/p;
@@ -968,14 +1017,24 @@ function renderProb(){
     var tr = document.createElement("tr");
     if(t.top) tr.className = "toprow";
     var name = t.prize===0 ? "未中奖" : money(t.prize) + (t.top ? "（最高奖）" : t.prize===S.denom ? "（回本）" : "");
-    tr.innerHTML = "<td>"+name+"</td><td>"+fmtProb(t.prob)+"</td><td>"+fmtOdds(t.prob)+"</td>";
+    tr.innerHTML = "<td>"+name+"</td><td>"+fmtProb(t.prob)+
+      (t.prize>0 ? "<br><small>其中符号 "+fmtProb(t.symProb||0)+"</small>" : "")+
+      "</td><td>"+fmtOdds(t.prob)+"</td>";
     tb.appendChild(tr);
+  });
+  var symRate = symbolWinRateFor(S.denom), numRate = winRateFor(S.denom) - symRate;
+  [["其中：号码对中奖", numRate], ["其中：幸运符号中奖（锦鲤等）", symRate]].forEach(function(r){
+    var sr = document.createElement("tr"); sr.className = "subrow";
+    sr.innerHTML = "<td>"+r[0]+"</td><td>"+fmtProb(r[1])+"</td><td>"+fmtOdds(r[1])+"</td>";
+    tb.appendChild(sr);
   });
   var tr = document.createElement("tr"); tr.className = "total";
   tr.innerHTML = "<td>合计</td><td>100%</td><td>—</td>";
   tb.appendChild(tr);
   $("probNote").innerHTML =
-    "每张票独立按上表抽取奖级，<b>中奖率约 " + winRateFor(S.denom).toFixed(1) + "%</b>（含回本），" +
+    "每张票独立按上表抽取奖级，<b>中奖率约 " + winRateFor(S.denom).toFixed(1) + "%</b>（含回本）：" +
+    "其中号码对中约 <b>" + numRate.toFixed(1) + "%</b>、刮到幸运符号（以锦鲤为主：锦鲤送福款均为锦鲤，其余款式约一半为锦鲤、另一半为元宝/福字/金蛋等样式符号）约 <b>" +
+    symRate.toFixed(1) + "%</b>，符号格不用对号码直接中该格奖金。符号中奖占全部中奖票的 30%，已计入上表重新配平，" +
     "最高奖 <b>" + money(plan.top) + "</b>，约每 " + fmtOdds(plan.topProb) + " 张出 1 张。<br>" +
     "综合返奖率约 <b>" + rtpFor(S.denom).toFixed(1) + "%</b>：长期平均每投入 ¥100，返还约 ¥" +
     Math.round(rtpFor(S.denom)) + "。四种面值返奖率相同，只是奖金等比放大、最高奖不同；" +
@@ -989,7 +1048,7 @@ function renderHistory(){
     var d = new Date(h.t);
     var time = (d.getMonth()+1)+"/"+d.getDate()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes());
     li.innerHTML = "<span class='h-price'>"+money(h.price)+"票"+(h.style ? " · "+styleById(h.style).name : "")+"</span>"+
-      "<span class='h-res "+(h.prize>0?"w":"l")+"'>"+(h.prize>0 ? "中奖 "+moneyShort(h.prize) : "未中奖")+"</span>"+
+      "<span class='h-res "+(h.prize>0?"w":"l")+"'>"+(h.prize>0 ? "中奖 "+moneyShort(h.prize)+(h.symbol && SYMBOLS[h.symbol] ? " · "+SYMBOLS[h.symbol].name : "") : "未中奖")+"</span>"+
       "<span class='h-time'>"+time+"</span>";
     ul.appendChild(li);
   });
@@ -1038,8 +1097,9 @@ function renderTicket(){
   $("tTheme").textContent = st.name;
   $("tFace").textContent = money(t.price);
   $("tMax").textContent = "最高奖金 " + money(plan.top);
-  $("tCount").textContent = "共 " + t.cells.length + " 个号码";
+  $("tCount").textContent = "共 " + t.cells.length + " 格";
   var balls = $("luckyBalls"); balls.innerHTML = "";
+  balls.className = "balls n" + t.lucky.length;
   t.lucky.forEach(function(n){
     var b = document.createElement("div");
     b.className = "ball"; b.textContent = pad2(n);
@@ -1048,8 +1108,12 @@ function renderTicket(){
   var grid = $("grid"); grid.innerHTML = "";
   t.cells.forEach(function(c){
     var div = document.createElement("div");
-    div.className = "cell" + (t.settled ? (c.hit ? " hit" : " dim") : "");
-    div.innerHTML = "<div class='num'>"+pad2(c.num)+"</div><div class='prz'>"+money(c.prize)+"</div>";
+    div.className = "cell" + (c.symbol ? " sym-cell" : "") +
+      (t.settled ? (c.hit ? " hit" + (c.symbol ? " sym-hit" : "") : " dim") : "");
+    div.innerHTML = (c.symbol && SYMBOLS[c.symbol]
+        ? "<div class='sym'>"+SYMBOLS[c.symbol].svg+"</div>"
+        : "<div class='num'>"+pad2(c.num)+"</div>") +
+      "<div class='prz'>"+moneyShort(c.prize)+"</div>";
     grid.appendChild(div);
   });
   renderBarcode(t.serial + t.code);
@@ -1298,13 +1362,14 @@ function settleTicket(t){
   t.settled = true;
   S.settled++; if(t.prize>0) S.wins++;
   S.won += t.prize; S.balance += t.prize;
-  S.history.unshift({ price:t.price, style:t.style, prize:t.prize, t:Date.now() });
+  S.history.unshift({ price:t.price, style:t.style, prize:t.prize, symbol:t.symbol||null, t:Date.now() });
   if(S.history.length > 50) S.history.length = 50;
 }
 function markCells(t){
   var cells = $("grid").children;
   t.cells.forEach(function(c,i){
-    if(cells[i]) cells[i].className = "cell " + (c.hit ? "hit" : "dim");
+    if(cells[i]) cells[i].className = "cell" + (c.symbol ? " sym-cell" : "") + " " +
+      (c.hit ? "hit" + (c.symbol ? " sym-hit" : "") : "dim");
   });
 }
 function settleCurrent(){
@@ -1343,7 +1408,9 @@ function showResult(t){
               t.prize === t.price ? "回本啦" : "中奖啦！";
     box.className = "result show win";
     box.innerHTML = "<div class='r-big'>"+tag+" +"+money(t.prize)+"</div>"+
-      "<div class='r-sub'>全部刮完，揭晓啦 · 奖金已计入 CNY 余额"+
+      "<div class='r-sub'>全部刮完，揭晓啦 · "+
+      (t.symbol && SYMBOLS[t.symbol] ? "刮到「"+SYMBOLS[t.symbol].name+"」幸运符号，不用对号码直接中奖 · " : "")+
+      "奖金已计入 CNY 余额"+
       (hasNext ? "，还有 "+S.queue.length+" 张等着刮" : "")+"</div>"+actions;
   }else{
     box.className = "result show lose";
