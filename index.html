@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<meta name="description" content="即开型刮刮乐模拟：CNY 面值票面、银灰覆盖膜刮开区、幸运号码对奖金，概率明示。" />
+<meta name="description" content="即开型刮刮乐模拟：CNY 面值票面、银灰覆盖膜刮开区、幸运号码对奖金、幸运符号中奖。" />
 <link rel="icon" href="data:," />
 <title>刮彩票模拟</title>
 <style>
@@ -496,7 +496,7 @@
   }
 
   /* ---------- stats / panels ---------- */
-  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:18px; }
+  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:18px; }
   .stat{ background:rgba(0,0,0,.34); border:1px solid rgba(245,197,66,.26); border-radius:14px; padding:11px 3px; text-align:center; }
   .stat b{ display:block; font-size:15.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .stat span{ display:block; font-size:11.5px; color:var(--muted); margin-top:3px; }
@@ -590,13 +590,12 @@
 
   <div class="secrow">
     <h2>选择样式</h2>
-    <span>横滑选一款 · 样式不影响概率</span>
+    <span>横滑选一款</span>
   </div>
   <div class="styles" id="styles"></div>
 
   <div class="secrow">
     <h2>选择面值</h2>
-    <span id="rtpHint"></span>
   </div>
   <div class="denoms" id="denoms"></div>
 
@@ -679,17 +678,18 @@
     <div class="stat"><b id="stSpent">¥0</b><span>累计投入</span></div>
     <div class="stat"><b id="stWon">¥0</b><span>累计中奖</span></div>
     <div class="stat"><b id="stNet">¥0</b><span>净盈亏</span></div>
-    <div class="stat"><b id="stRate">—</b><span>中奖率</span></div>
-  </div>
+      </div>
 
-  <details class="panel" id="probPanel">
-    <summary>奖级与中奖概率表</summary>
+  <details class="panel">
+    <summary>玩法规则</summary>
     <div class="body">
-      <table>
-        <thead><tr><th id="probExampleHead">奖金（CNY）</th><th>概率</th><th>约每几张出 1 张</th></tr></thead>
-        <tbody id="probBody"></tbody>
-      </table>
-      <p class="note" id="probNote"></p>
+      <p class="note">
+        1. 先选一款票面样式，再选面值（¥5 / ¥10 / ¥20 / ¥50），买 1 张或连买 10 张，进入沉浸刮票。<br>
+        2. 用手指或鼠标刮开银灰覆盖膜，幸运号码和每个「我的号码」格都要刮开，全部刮完才会揭晓结果，没刮完不会提前显示。<br>
+        3. 任意「我的号码」与任意「幸运号码」相同，即中该号码下方所示奖金。<br>
+        4. 刮到幸运符号（锦鲤、元宝、福字、金蛋等）不用对号码，直接中该格下方所示奖金。<br>
+        5. 中奖奖金自动计入 CNY 模拟余额；连买的票逐张刮、逐张揭晓。
+      </p>
     </div>
   </details>
 
@@ -702,7 +702,7 @@
     </div>
   </details>
 
-  <p class="foot">金额均为虚拟 CNY，仅供模拟娱乐，无现金价值<br>概率公开透明，刮着玩就好，别上头</p>
+  <p class="foot">金额均为虚拟 CNY，仅供模拟娱乐，无现金价值<br>刮着玩就好，别上头</p>
 </div>
 <div class="disclaimer">模拟娱乐 · 非真实彩票</div>
 
@@ -788,12 +788,6 @@ function tiersFor(price){
   BASE_TIERS.forEach(function(t){ tiers.push({ prize:t.mult*price, prob:t.prob, symProb:t.prob*symShare }); });
   tiers.push({ prize:plan.top, prob:plan.topProb, symProb:plan.topProb*symShare, top:true });
   return tiers;
-}
-function rtpFor(price){
-  return tiersFor(price).reduce(function(s,t){ return s + t.prize*t.prob; },0) / price;
-}
-function symbolWinRateFor(price){
-  return tiersFor(price).reduce(function(s,t){ return s + (t.symProb||0); },0);
 }
 function winRateFor(price){
   return tiersFor(price).reduce(function(s,t){ return s + (t.prize>0 ? t.prob : 0); },0);
@@ -929,7 +923,7 @@ function makeTicket(price, styleId){
   };
 }
 
-/* ============ 渲染：余额 / 票面选择 / 统计 / 概率 / 记录 ============ */
+/* ============ 渲染：余额 / 票面选择 / 统计 / 记录 ============ */
 var displayBalance = S.balance;
 function renderBalance(){
   var from = displayBalance, to = S.balance;
@@ -989,7 +983,6 @@ function renderDenoms(){
   $("buy10").disabled = busy();
   if(S.balance < 100) $("topupBtn").className = "topup show";
   else if(!$("topupBtn").dataset.sticky) $("topupBtn").className = "topup";
-  $("rtpHint").textContent = "综合返奖率约 " + rtpFor(S.denom).toFixed(1) + "%";
   var plan = PLANS[S.denom];
   var st = styleById(S.style);
   $("phTheme").textContent = st.name;
@@ -1002,50 +995,6 @@ function renderStats(){
   var net = S.won - S.spent, el = $("stNet");
   el.textContent = (net>0 ? "+" : net<0 ? "−" : "") + moneyAdaptive(Math.abs(net));
   el.className = net>0 ? "pos" : (net<0 ? "neg" : "");
-  $("stRate").textContent = S.settled ? Math.round(S.wins/S.settled*1000)/10 + "%" : "—";
-}
-function fmtProb(p){
-  if(p >= 1) return p.toFixed(2) + "%";
-  return p.toFixed(6).replace(/0+$/,"").replace(/\.$/,"") + "%";
-}
-function fmtOdds(p){
-  var o = 100/p;
-  if(o >= 100) return fmt(o);
-  return (Math.round(o*10)/10).toString().replace(/\.0$/,"");
-}
-function renderProb(){
-  var plan = PLANS[S.denom];
-  $("probExampleHead").textContent = "奖金（CNY）· " + money(S.denom) + "票「" + styleById(S.style).name + "」";
-  var tb = $("probBody"); tb.innerHTML = "";
-  tiersFor(S.denom).forEach(function(t){
-    var tr = document.createElement("tr");
-    if(t.top) tr.className = "toprow";
-    var name = t.prize===0 ? "未中奖" : money(t.prize) + (t.top ? "（最高奖）" : t.prize===S.denom ? "（回本）" : "");
-    tr.innerHTML = "<td>"+name+"</td><td>"+fmtProb(t.prob)+
-      (t.prize>0 ? "<br><small>其中符号 "+fmtProb(t.symProb||0)+"</small>" : "")+
-      "</td><td>"+fmtOdds(t.prob)+"</td>";
-    tb.appendChild(tr);
-  });
-  var symRate = symbolWinRateFor(S.denom), numRate = winRateFor(S.denom) - symRate;
-  [["其中：号码对中奖", numRate], ["其中：幸运符号中奖（锦鲤等）", symRate]].forEach(function(r){
-    var sr = document.createElement("tr"); sr.className = "subrow";
-    sr.innerHTML = "<td>"+r[0]+"</td><td>"+fmtProb(r[1])+"</td><td>"+fmtOdds(r[1])+"</td>";
-    tb.appendChild(sr);
-  });
-  var tr = document.createElement("tr"); tr.className = "total";
-  tr.innerHTML = "<td>合计</td><td>100%</td><td>—</td>";
-  tb.appendChild(tr);
-  var symIn10 = (1 - Math.pow(1 - symRate/100, 10)) * 100;
-  $("probNote").innerHTML =
-    "每张票独立按上表抽取奖级，<b>中奖率约 " + winRateFor(S.denom).toFixed(1) + "%</b>（含回本）：" +
-    "其中号码对中约 <b>" + numRate.toFixed(1) + "%</b>、刮到幸运符号（以锦鲤为主：锦鲤送福款均为锦鲤，其余款式约一半为锦鲤、另一半为元宝/福字/金蛋等样式符号）约 <b>" +
-    symRate.toFixed(1) + "%</b>，符号格不用对号码直接中该格奖金。符号中奖占全部中奖票的 " +
-    Math.round(symRate / winRateFor(S.denom) * 100) + "%，连刮 10 张至少刮到一张幸运符号的概率约 <b>" + symIn10.toFixed(0) +
-    "%</b>，已计入上表重新配平，" +
-    "最高奖 <b>" + money(plan.top) + "</b>，约每 " + fmtOdds(plan.topProb) + " 张出 1 张。<br>" +
-    "综合返奖率约 <b>" + rtpFor(S.denom).toFixed(1) + "%</b>：长期平均每投入 ¥100，返还约 ¥" +
-    Math.round(rtpFor(S.denom)) + "。四种面值返奖率相同，只是奖金等比放大、最高奖不同；" +
-    "8 款样式只换外观版式，不影响概率。结果要等全部区域刮完才揭晓。";
 }
 function renderHistory(){
   var ul = $("histList"); ul.innerHTML = "";
@@ -1070,7 +1019,7 @@ function renderBatchBar(){
 }
 function renderAll(){
   renderBalance(); renderStyles(); renderDenoms(); renderStats();
-  renderProb(); renderHistory(); renderBatchBar(); renderImmChrome();
+  renderHistory(); renderBatchBar(); renderImmChrome();
 }
 
 /* ============ 票面渲染 ============ */
