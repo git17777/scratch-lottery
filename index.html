@@ -100,6 +100,192 @@
   .topup.show{ display:block; animation:pulse 1.2s ease-in-out infinite; }
   @keyframes pulse{ 50%{ background:rgba(245,197,66,.3);} }
 
+
+  /* ---------- style picker (horizontal snap row, user-requested) ---------- */
+  .styles{
+    display:flex; gap:10px; overflow-x:auto; padding:4px 2px 12px;
+    scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .styles::-webkit-scrollbar{ display:none; }
+  .style-card{
+    position:relative; flex:0 0 152px; height:198px; scroll-snap-align:start;
+    overflow:hidden; cursor:pointer; text-align:left; color:#fff6e0;
+    border:2px solid rgba(255,255,255,.22); border-radius:15px; padding:13px 13px 11px;
+    background:linear-gradient(165deg,var(--c1),var(--c2));
+    box-shadow:0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.28);
+    display:flex; flex-direction:column;
+  }
+  .style-card::before{ content:""; position:absolute; inset:0; opacity:.5; pointer-events:none; }
+  .style-card .sc-top{ position:relative; z-index:1; font-size:10.5px; letter-spacing:2.5px; color:rgba(255,246,224,.85); }
+  .style-card .sc-name{
+    position:relative; z-index:1; margin-top:7px;
+    font-family:"STKaiti","KaiTi","楷体",serif; font-size:27px; font-weight:900;
+    letter-spacing:3px; line-height:1.25;
+    background:linear-gradient(180deg,#fff8cf,#ffd968 58%,#e8a91c);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));
+  }
+  .style-card .sc-tag{ position:relative; z-index:1; margin-top:4px; font-size:12px; color:rgba(255,246,224,.92); letter-spacing:1px; }
+  .style-card .sc-mark{
+    position:absolute; right:-8px; bottom:16px; z-index:0;
+    font-family:"STKaiti","KaiTi","楷体",serif; font-size:92px; font-weight:900; line-height:1;
+    color:rgba(255,223,142,.20);
+  }
+  .style-card .sc-foot{
+    position:relative; z-index:1; margin-top:auto; padding-top:8px;
+    border-top:1.5px dashed rgba(255,246,224,.45);
+    display:flex; justify-content:space-between; align-items:center; font-size:11.5px;
+  }
+  .style-card .sc-pick{
+    font-weight:900; color:#6b4700; background:linear-gradient(180deg,#ffdf8e,#f5c542);
+    border-radius:999px; padding:3px 10px; font-size:11.5px;
+  }
+  .style-card.on{ border-color:var(--gold); box-shadow:0 0 0 2px rgba(245,197,66,.55), 0 10px 22px rgba(0,0,0,.5); }
+  .style-card:disabled{ opacity:.5; cursor:default; }
+
+  /* ticket-head / card patterns per style */
+  .pat-coins::before, .t-head.pat-coins::after{
+    background:
+      radial-gradient(circle at 18% 30%, transparent 0 13px, rgba(255,223,142,.55) 13px 15px, transparent 16px),
+      radial-gradient(circle at 78% 68%, transparent 0 17px, rgba(255,223,142,.45) 17px 19px, transparent 20px),
+      radial-gradient(circle at 55% 12%, transparent 0 9px, rgba(255,255,255,.4) 9px 10px, transparent 11px),
+      repeating-radial-gradient(circle at 110% 115%, transparent 0 20px, rgba(255,223,142,.14) 20px 21px);
+  }
+  .pat-clouds::before, .t-head.pat-clouds::after{
+    background:
+      radial-gradient(46px 20px at 22% 26%, rgba(255,255,255,.34), transparent 70%),
+      radial-gradient(60px 24px at 76% 58%, rgba(255,223,142,.30), transparent 70%),
+      radial-gradient(38px 16px at 52% 84%, rgba(255,255,255,.26), transparent 70%),
+      repeating-radial-gradient(circle at -6% 108%, transparent 0 24px, rgba(255,255,255,.12) 24px 25px);
+  }
+  .pat-lanterns::before, .t-head.pat-lanterns::after{
+    background:
+      radial-gradient(20px 27px at 20% 34%, rgba(255,190,90,.55), rgba(255,120,60,.12) 72%, transparent 76%),
+      radial-gradient(15px 21px at 82% 22%, rgba(255,190,90,.5), transparent 76%),
+      radial-gradient(24px 32px at 66% 78%, rgba(255,170,80,.4), transparent 76%),
+      repeating-linear-gradient(90deg, transparent 0 34px, rgba(255,223,142,.10) 34px 35px);
+  }
+  .pat-flowers::before, .t-head.pat-flowers::after{
+    background:
+      radial-gradient(circle at 24% 30%, rgba(255,182,213,.75) 0 5px, transparent 6px),
+      radial-gradient(circle at 24% 30%, transparent 0 10px, rgba(255,182,213,.4) 10px 12px, transparent 13px),
+      radial-gradient(circle at 78% 64%, rgba(255,223,142,.8) 0 5px, transparent 6px),
+      radial-gradient(circle at 78% 64%, transparent 0 11px, rgba(255,223,142,.38) 11px 13px, transparent 14px),
+      radial-gradient(circle at 56% 16%, rgba(190,210,255,.7) 0 4px, transparent 5px),
+      repeating-linear-gradient(45deg, transparent 0 15px, rgba(255,255,255,.07) 15px 16px);
+  }
+  .pat-scales::before, .t-head.pat-scales::after{
+    background:
+      repeating-radial-gradient(circle at 0 50%, transparent 0 17px, rgba(245,197,66,.34) 17px 19px, transparent 20px),
+      repeating-radial-gradient(circle at 34px 50%, transparent 0 17px, rgba(245,197,66,.22) 17px 19px, transparent 20px);
+    background-size:34px 34px;
+  }
+  .pat-bamboo::before, .t-head.pat-bamboo::after{
+    background:
+      repeating-linear-gradient(90deg, transparent 0 26px, rgba(190,240,200,.34) 26px 31px, transparent 31px 58px),
+      repeating-linear-gradient(0deg, transparent 0 44px, rgba(255,255,255,.16) 44px 46px),
+      radial-gradient(30px 12px at 78% 24%, rgba(160,230,170,.5), transparent 72%);
+  }
+  .pat-stars::before, .t-head.pat-stars::after{
+    background:
+      radial-gradient(circle at 16% 24%, #fff 0 1.8px, transparent 2.6px),
+      radial-gradient(circle at 38% 66%, #ffe9a8 0 1.6px, transparent 2.4px),
+      radial-gradient(circle at 64% 18%, #fff 0 2.2px, transparent 3px),
+      radial-gradient(circle at 84% 52%, #cfe4ff 0 1.7px, transparent 2.5px),
+      radial-gradient(circle at 52% 88%, #fff 0 1.5px, transparent 2.3px),
+      radial-gradient(circle at 92% 86%, #ffe9a8 0 2px, transparent 2.8px),
+      radial-gradient(70px 34px at 72% 30%, rgba(170,140,255,.4), transparent 72%);
+  }
+  .pat-waves::before, .t-head.pat-waves::after{
+    background:
+      repeating-radial-gradient(circle at 50% 118%, transparent 0 22px, rgba(255,240,200,.30) 22px 24px, transparent 25px),
+      radial-gradient(34px 16px at 80% 26%, rgba(255,255,255,.4), transparent 72%);
+  }
+  .t-head::after{ content:""; position:absolute; inset:0; opacity:.85; pointer-events:none; }
+  .t-head .t-top, .t-head .t-title, .t-head .t-sub{ z-index:1; }
+  .t-mark{
+    position:absolute; right:70px; top:-14px; z-index:0; pointer-events:none;
+    font-family:"STKaiti","KaiTi","楷体",serif; font-size:118px; font-weight:900; line-height:1;
+    color:rgba(255,223,142,.17);
+  }
+
+  /* play-area layout variants */
+  .play.layout-wide .grid{ grid-template-columns:repeat(4,1fr); gap:7px; }
+  .play.layout-wide .cell .num{ font-size:22px; }
+  .play.layout-wide .cell .prz{ font-size:11.5px; }
+  .play.layout-round .cell{ border-radius:999px; padding:10px 2px 9px; }
+  .play.layout-round .ball{ border-radius:14px; }
+  .play.layout-arch .cell{ border-radius:20px 20px 9px 9px; }
+  .play.layout-side{ display:grid; grid-template-columns:66px 1fr; column-gap:11px; }
+  .play.layout-side .lucky{ grid-row:1 / span 3; flex-direction:column; align-items:center; gap:9px; }
+  .play.layout-side .lucky .note{ margin-left:0; text-align:center; }
+  .play.layout-side .play-div{ display:none; }
+  .play.layout-side .my-head, .play.layout-side .grid{ grid-column:2; }
+  .ticket.tone-dark .play{
+    background:
+      repeating-radial-gradient(circle at 50% 40%, transparent 0 30px, rgba(245,197,66,.09) 30px 31px),
+      linear-gradient(180deg,#23202e,#15131f);
+    border-color:rgba(245,197,66,.65);
+  }
+  .ticket.tone-dark .my-head b{ color:var(--gold2); }
+  .ticket.tone-dark .my-head span, .ticket.tone-dark .lucky .note{ color:#cbbfa5; }
+  .ticket.tone-dark .cell{ background:linear-gradient(180deg,#2e2a3e,#1d1a29); border-color:rgba(245,197,66,.4); }
+  .ticket.tone-dark .cell .num{ color:var(--gold2); }
+  .ticket.tone-dark .cell .prz{ color:#ffb3a0; }
+  .ticket.tone-dark .cell.hit{ background:linear-gradient(180deg,#fff3b0,#ffd968); }
+  .ticket.tone-dark .cell.hit .num{ color:var(--red2); }
+  .ticket.tone-dark .cell.hit .prz{ color:#a3161c; }
+  .ticket.tone-mint .play{
+    background:
+      repeating-linear-gradient(90deg, rgba(46,139,110,.07) 0 3px, transparent 3px 30px),
+      linear-gradient(180deg,#f4fff6,#e2f5e6);
+    border-color:rgba(46,120,90,.55);
+  }
+  .ticket.tone-mint .cell{ border-radius:16px; }
+
+  /* ---------- immersive scratch mode ---------- */
+  body.immersive{
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(245,197,66,.16), transparent 55%),
+      linear-gradient(180deg,#070d0a,#0b1712 60%,#050907);
+  }
+  body.immersive .wrap{ max-width:600px; padding:10px 10px 46px; }
+  body.immersive .wrap > *:not(.ticket-zone){ display:none !important; }
+  body.immersive .ticket-zone{ margin-top:0; }
+  body.immersive .t-title{ font-size:46px; }
+  body.immersive .ticket{ box-shadow:0 30px 60px rgba(0,0,0,.75), 0 0 0 1px rgba(245,197,66,.25); }
+  .imm-bar{
+    display:none; align-items:center; gap:9px; margin-bottom:11px;
+    font-size:13px; color:var(--gold2);
+  }
+  body.immersive .imm-bar{ display:flex; }
+  .imm-bar .imm-info{ flex:1; min-width:0; line-height:1.45; }
+  .imm-bar .imm-info b{ display:block; font-size:15px; letter-spacing:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .imm-bar .imm-info span{ font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .imm-bar button{
+    flex:none; border:1px solid rgba(245,197,66,.6); background:rgba(0,0,0,.4); color:var(--gold2);
+    border-radius:999px; padding:9px 14px; font-size:13px; font-weight:800; cursor:pointer; min-height:40px;
+  }
+  .resume-bar{
+    display:none; width:100%; margin-bottom:11px; border:none; cursor:pointer;
+    border-radius:15px; padding:15px; min-height:54px;
+    background:linear-gradient(180deg,#e0453a,#b41f26); color:#fff3d6;
+    font-size:16.5px; font-weight:900; letter-spacing:1px;
+    box-shadow:0 8px 18px rgba(0,0,0,.45);
+  }
+  .resume-bar.show{ display:block; }
+  .scratch-hint{
+    margin-top:10px; text-align:center; font-size:13px; color:var(--muted); line-height:1.6;
+  }
+  .result .r-actions{ display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin-top:13px; }
+  .result .r-actions .next-btn{ margin-top:0; }
+  .result .ghost-btn{
+    border:1.5px solid currentColor; background:transparent; color:inherit;
+    border-radius:999px; padding:11px 22px; min-height:48px;
+    font-size:15px; font-weight:800; cursor:pointer; letter-spacing:1px;
+  }
+
   /* ---------- ticket ---------- */
   .ticket-zone{ margin-top:16px; }
   .batchbar{
@@ -270,13 +456,7 @@
   .progress-row{ display:flex; align-items:center; gap:10px; margin-top:13px; }
   .pbar{ flex:1; height:10px; border-radius:99px; background:rgba(0,0,0,.42); overflow:hidden; border:1px solid rgba(245,197,66,.35); }
   .pfill{ height:100%; width:0%; background:linear-gradient(90deg,#c9ced8,var(--gold)); border-radius:99px; transition:width .15s; }
-  .ptext{ font-size:13px; color:var(--gold2); min-width:96px; text-align:right; font-variant-numeric:tabular-nums; }
-  .reveal-btn{
-    width:100%; margin-top:10px; border:1px solid rgba(245,197,66,.7); background:rgba(0,0,0,.35);
-    color:var(--gold2); border-radius:14px; padding:12px; font-size:15px; font-weight:800;
-    cursor:pointer; min-height:48px;
-  }
-  .reveal-btn:active{ transform:translateY(1px); }
+  .ptext{ font-size:13px; color:var(--gold2); min-width:158px; text-align:right; font-variant-numeric:tabular-nums; }
 
   .result{ display:none; margin-top:13px; border-radius:16px; padding:17px 16px; text-align:center; }
   .result.show{ display:block; animation:hitpop .45s ease; }
@@ -290,12 +470,6 @@
     font-size:16px; font-weight:900; cursor:pointer; letter-spacing:1px;
     box-shadow:0 6px 14px rgba(0,0,0,.35);
   }
-  .batch-summary{ margin-top:13px; display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
-  .batch-summary div{
-    background:rgba(255,255,255,.55); border-radius:9px; padding:7px 1px; text-align:center;
-    font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; color:#6b4700; white-space:nowrap;
-  }
-  .batch-summary div.zero{ background:rgba(0,0,0,.14); color:#8a7a68; }
 
   /* ---------- stats / panels ---------- */
   .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:18px; }
@@ -388,7 +562,13 @@
   </div>
 
   <div class="secrow">
-    <h2>选择票面</h2>
+    <h2>选择样式</h2>
+    <span>横滑选一款 · 样式不影响概率</span>
+  </div>
+  <div class="styles" id="styles"></div>
+
+  <div class="secrow">
+    <h2>选择面值</h2>
     <span id="rtpHint"></span>
   </div>
   <div class="denoms" id="denoms"></div>
@@ -400,28 +580,25 @@
   <button class="topup" id="topupBtn">余额不足 · 补充模拟余额 ¥1,000</button>
 
   <div class="ticket-zone">
+    <div class="imm-bar" id="immBar">
+      <div class="imm-info"><b id="immTitle">沉浸刮票</b><span id="immSub"></span></div>
+      <button id="exitImmBtn">暂存退出</button>
+    </div>
+    <button class="resume-bar" id="resumeBtn">继续刮这张票（还没刮完）</button>
     <div class="batchbar" id="batchBar">
       <span id="batchInfo"></span>
-      <button id="revealAllBtn">一键刮开全部</button>
+      <span>逐张刮完才揭晓</span>
     </div>
 
     <div class="placeholder" id="placeholder">
       <div class="ph-theme" id="phTheme">金玉满堂</div>
       <div class="ph-meta" id="phMeta"></div>
-      <p>选好面值，买一张开刮<br>用手指或鼠标刮开银灰覆盖膜<br>「我的号码」对上「幸运号码」即中奖</p>
+      <p>选好样式和面值，买一张进入沉浸刮票<br>用手指或鼠标刮开银灰覆盖膜<br>全部区域刮完才会揭晓中没中</p>
     </div>
 
     <div class="ticket" id="ticket" style="display:none">
-      <div class="t-head">
-        <svg class="deco" viewBox="0 0 118 86" fill="none" aria-hidden="true">
-          <g stroke="#ffdf8e" stroke-width="2">
-            <circle cx="26" cy="26" r="15"/><rect x="20" y="20" width="12" height="12"/>
-            <circle cx="66" cy="16" r="10"/><rect x="62" y="12" width="8" height="8"/>
-            <path d="M8 66 q10-12 22-4 q4-10 16-8 q12 2 12 12"/>
-            <path d="M58 74 q10-12 22-4 q4-10 16-8 q12 2 12 12"/>
-            <path d="M84 44 l6 10 h-12 z"/>
-          </g>
-        </svg>
+      <div class="t-head" id="tHead">
+        <div class="t-mark" id="tMark" aria-hidden="true">福</div>
         <div class="t-top">
           <div class="t-issuer">即开型模拟彩票<small>INSTANT TICKET · SIMULATED</small></div>
           <div class="t-face"><div><b id="tFace">¥10</b><br><span>面值</span></div></div>
@@ -465,7 +642,7 @@
         <div class="pbar"><div class="pfill" id="pfill"></div></div>
         <div class="ptext" id="ptext">覆盖膜已刮 0%</div>
       </div>
-      <button class="reveal-btn" id="revealBtn">全部刮开</button>
+      <div class="scratch-hint">把幸运号码和每个号码格都刮开，全部刮完才会揭晓结果</div>
     </div>
 
     <div class="result" id="result" aria-live="polite"></div>
@@ -517,6 +694,34 @@ var PLANS = {
         c1:"#2c3a75", c2:"#121a3a" }
 };
 var DENOMS = [5,10,20,50];
+/* 8 款票面样式：只换外观与版式，概率只由面值决定 */
+var STYLES = [
+  { id:"haoyun",  name:"好运连连", tag:"红金铜钱 · 经典版", mark:"福", pat:"pat-coins",
+    layout:"layout-classic", layoutName:"经典三列", tone:"", c1:"#c1272d", c2:"#6d0c12" },
+  { id:"jinyu",   name:"金玉满堂", tag:"翡翠祥云 · 拱门格", mark:"玉", pat:"pat-clouds",
+    layout:"layout-arch", layoutName:"拱门格", tone:"", c1:"#0e7a5f", c2:"#04382a" },
+  { id:"hongyun", name:"鸿运当头", tag:"朱红灯笼 · 大版面", mark:"鸿", pat:"pat-lanterns",
+    layout:"layout-wide", layoutName:"四列大版", tone:"", c1:"#d43a1f", c2:"#701206" },
+  { id:"jinxiu",  name:"锦绣前程", tag:"靛蓝锦纹 · 花团锦簇", mark:"锦", pat:"pat-flowers",
+    layout:"layout-classic", layoutName:"经典三列", tone:"", c1:"#2c3a75", c2:"#101736" },
+  { id:"long",    name:"中国龙",   tag:"玄黑描金 · 龙鳞纹", mark:"龙", pat:"pat-scales",
+    layout:"layout-side", layoutName:"侧栏幸运号", tone:"tone-dark", c1:"#26262e", c2:"#08080c" },
+  { id:"panda",   name:"熊猫宝贝", tag:"竹林清新 · 圆格版", mark:"熊", pat:"pat-bamboo",
+    layout:"layout-round", layoutName:"圆格版", tone:"tone-mint", c1:"#3f7d4e", c2:"#173d24" },
+  { id:"xingkong",name:"璀璨星空", tag:"深紫星河 · 大版面", mark:"星", pat:"pat-stars",
+    layout:"layout-wide", layoutName:"四列大版", tone:"tone-dark", c1:"#45307e", c2:"#120e33" },
+  { id:"jinli",   name:"锦鲤送福", tag:"橙金水波 · 侧栏版", mark:"鲤", pat:"pat-waves",
+    layout:"layout-side", layoutName:"侧栏幸运号", tone:"", c1:"#e06a1b", c2:"#7a2808" }
+];
+function styleById(id){
+  for(var i=0;i<STYLES.length;i++) if(STYLES[i].id===id) return STYLES[i];
+  return STYLES[1];
+}
+function cellsFor(price, style){
+  var base = PLANS[price].cells;
+  if(style.layout === "layout-wide") return Math.ceil(base/4)*4;
+  return base;
+}
 /* 基础奖级：倍数 × 面值；最高奖单独按票面设定（¥10万 / ¥25万 / ¥100万） */
 var BASE_TIERS = [
   { mult:1,    prob:14.5   },
@@ -571,8 +776,14 @@ function pad2(n){ return String(n).padStart(2,"0"); }
 /* ============ 状态 ============ */
 var S = load() || freshState();
 if(!PLANS[S.denom]) S.denom = 10;
+var LEGACY_STYLE = { 5:"haoyun", 10:"jinyu", 20:"hongyun", 50:"jinxiu" };
+if(!S.style || !STYLES.some(function(x){ return x.id===S.style; }))
+  S.style = LEGACY_STYLE[S.denom] || "jinyu";
+[S.current].concat(S.queue||[]).forEach(function(t){
+  if(t && !t.style) t.style = LEGACY_STYLE[t.price] || "jinyu";
+});
 function freshState(){
-  return { balance:1000, denom:10, sound:true, spent:0, won:0,
+  return { balance:1000, denom:10, style:"jinyu", sound:true, spent:0, won:0,
            settled:0, wins:0, history:[], current:null, queue:[],
            batchTotal:0, batchDone:0 };
 }
@@ -635,16 +846,18 @@ function randDigits(n){
   for(var i=0;i<n;i++) s += Math.floor(Math.random()*10);
   return s;
 }
-function makeTicket(price){
+function makeTicket(price, styleId){
   var plan = PLANS[price];
+  var style = styleById(styleId);
+  var cellCount = cellsFor(price, style);
   var prize = rollPrize(price);
   var pool = shuffle(Array.from({length:40},function(_,i){ return i+1; }));
   var lucky = pool.slice(0, plan.lucky);
   var others = pool.slice(plan.lucky);
-  var winIdx = prize > 0 ? Math.floor(Math.random()*plan.cells) : -1;
+  var winIdx = prize > 0 ? Math.floor(Math.random()*cellCount) : -1;
   var decoyMults = [1,1,1,2,2,5,5,10,10,20,50,100,500];
   var cells = [];
-  for(var i=0;i<plan.cells;i++){
+  for(var i=0;i<cellCount;i++){
     if(i === winIdx){
       cells.push({ num:lucky[Math.floor(Math.random()*lucky.length)], prize:prize, hit:true });
     }else{
@@ -656,7 +869,7 @@ function makeTicket(price){
   var now = new Date();
   var dateStr = "" + now.getFullYear() + pad2(now.getMonth()+1) + pad2(now.getDate());
   return {
-    price:price, prize:prize, lucky:lucky, cells:cells, settled:false,
+    price:price, style:style.id, prize:prize, lucky:lucky, cells:cells, settled:false,
     serial:"No." + dateStr + "-" + pad2(price) + "-" + randDigits(8),
     issue:"第" + dateStr + "期",
     code:randDigits(12)
@@ -679,6 +892,29 @@ function renderBalance(){
   })(t0);
 }
 function busy(){ return (!!S.current && !S.current.settled) || S.queue.length > 0; }
+function renderStyles(){
+  var box = $("styles");
+  var keepScroll = box.scrollLeft;
+  box.innerHTML = "";
+  STYLES.forEach(function(st){
+    var b = document.createElement("button");
+    b.className = "style-card " + st.pat + (st.id===S.style ? " on" : "");
+    b.style.setProperty("--c1", st.c1);
+    b.style.setProperty("--c2", st.c2);
+    b.setAttribute("aria-label", "样式 " + st.name + "，" + st.tag);
+    b.innerHTML =
+      "<span class='sc-top'>即开型模拟彩票</span>"+
+      "<span class='sc-name'>"+st.name+"</span>"+
+      "<span class='sc-tag'>"+st.tag+"</span>"+
+      "<span class='sc-mark' aria-hidden='true'>"+st.mark+"</span>"+
+      "<span class='sc-foot'><span>"+st.layoutName+"</span>"+
+      "<span class='sc-pick'>"+(st.id===S.style ? "已选" : "选这款")+"</span></span>";
+    b.disabled = busy();
+    b.onclick = function(){ S.style = st.id; sndClick(); save(); renderAll(); };
+    box.appendChild(b);
+  });
+  box.scrollLeft = keepScroll;
+}
 function renderDenoms(){
   var box = $("denoms"); box.innerHTML = "";
   DENOMS.forEach(function(d){
@@ -687,8 +923,8 @@ function renderDenoms(){
     b.className = "denom" + (d===S.denom ? " on" : "");
     b.style.setProperty("--c1", plan.c1);
     b.style.setProperty("--c2", plan.c2);
-    b.setAttribute("aria-label", "面值 " + d + " 元，" + plan.theme + "，最高奖金 " + money(plan.top));
-    b.innerHTML = "<b>¥"+d+"</b><span class='theme'>"+plan.theme+"</span>"+
+    b.setAttribute("aria-label", "面值 " + d + " 元，最高奖金 " + money(plan.top));
+    b.innerHTML = "<b>¥"+d+"</b><span class='theme'>面值 "+d+" 元</span>"+
                   "<span class='max'>最高 "+moneyShort(plan.top)+"</span>";
     b.disabled = busy();
     b.onclick = function(){ S.denom = d; sndClick(); save(); renderAll(); };
@@ -702,9 +938,10 @@ function renderDenoms(){
   else if(!$("topupBtn").dataset.sticky) $("topupBtn").className = "topup";
   $("rtpHint").textContent = "综合返奖率约 " + rtpFor(S.denom).toFixed(1) + "%";
   var plan = PLANS[S.denom];
-  $("phTheme").textContent = plan.theme;
-  $("phMeta").textContent = "面值 " + money(plan.price) + " · 最高奖金 " + money(plan.top) +
-    " · " + plan.cells + " 个我的号码";
+  var st = styleById(S.style);
+  $("phTheme").textContent = st.name;
+  $("phMeta").textContent = st.tag + " · 面值 " + money(plan.price) + " · 最高奖金 " +
+    money(plan.top) + " · " + cellsFor(S.denom, st) + " 个我的号码";
 }
 function renderStats(){
   $("stSpent").textContent = moneyAdaptive(S.spent);
@@ -725,7 +962,7 @@ function fmtOdds(p){
 }
 function renderProb(){
   var plan = PLANS[S.denom];
-  $("probExampleHead").textContent = "奖金（CNY）· " + money(S.denom) + "票「" + plan.theme + "」";
+  $("probExampleHead").textContent = "奖金（CNY）· " + money(S.denom) + "票「" + styleById(S.style).name + "」";
   var tb = $("probBody"); tb.innerHTML = "";
   tiersFor(S.denom).forEach(function(t){
     var tr = document.createElement("tr");
@@ -741,7 +978,8 @@ function renderProb(){
     "每张票独立按上表抽取奖级，<b>中奖率约 " + winRateFor(S.denom).toFixed(1) + "%</b>（含回本），" +
     "最高奖 <b>" + money(plan.top) + "</b>，约每 " + fmtOdds(plan.topProb) + " 张出 1 张。<br>" +
     "综合返奖率约 <b>" + rtpFor(S.denom).toFixed(1) + "%</b>：长期平均每投入 ¥100，返还约 ¥" +
-    Math.round(rtpFor(S.denom)) + "。四种面值返奖率相同，只是奖金等比放大、最高奖不同。";
+    Math.round(rtpFor(S.denom)) + "。四种面值返奖率相同，只是奖金等比放大、最高奖不同；" +
+    "8 款样式只换外观版式，不影响概率。结果要等全部区域刮完才揭晓。";
 }
 function renderHistory(){
   var ul = $("histList"); ul.innerHTML = "";
@@ -750,7 +988,7 @@ function renderHistory(){
     var li = document.createElement("li");
     var d = new Date(h.t);
     var time = (d.getMonth()+1)+"/"+d.getDate()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes());
-    li.innerHTML = "<span class='h-price'>"+money(h.price)+"票</span>"+
+    li.innerHTML = "<span class='h-price'>"+money(h.price)+"票"+(h.style ? " · "+styleById(h.style).name : "")+"</span>"+
       "<span class='h-res "+(h.prize>0?"w":"l")+"'>"+(h.prize>0 ? "中奖 "+moneyShort(h.prize) : "未中奖")+"</span>"+
       "<span class='h-time'>"+time+"</span>";
     ul.appendChild(li);
@@ -765,7 +1003,8 @@ function renderBatchBar(){
   }
 }
 function renderAll(){
-  renderBalance(); renderDenoms(); renderStats(); renderProb(); renderHistory(); renderBatchBar();
+  renderBalance(); renderStyles(); renderDenoms(); renderStats();
+  renderProb(); renderHistory(); renderBatchBar(); renderImmChrome();
 }
 
 /* ============ 票面渲染 ============ */
@@ -788,13 +1027,18 @@ function renderTicket(){
   $("scratchCtl").style.display = (t && !t.settled) ? "block" : "none";
   if(!t) return;
   var plan = PLANS[t.price];
+  var st = styleById(t.style);
   var ticket = $("ticket");
-  ticket.style.setProperty("--t1", plan.c1);
-  ticket.style.setProperty("--t2", plan.c2);
-  $("tTheme").textContent = plan.theme;
+  ticket.className = "ticket" + (st.tone ? " " + st.tone : "");
+  ticket.style.setProperty("--t1", st.c1);
+  ticket.style.setProperty("--t2", st.c2);
+  $("tHead").className = "t-head " + st.pat;
+  $("tMark").textContent = st.mark;
+  $("playArea").className = "play " + st.layout;
+  $("tTheme").textContent = st.name;
   $("tFace").textContent = money(t.price);
   $("tMax").textContent = "最高奖金 " + money(plan.top);
-  $("tCount").textContent = "共 " + plan.cells + " 个号码";
+  $("tCount").textContent = "共 " + t.cells.length + " 个号码";
   var balls = $("luckyBalls"); balls.innerHTML = "";
   t.lucky.forEach(function(n){
     var b = document.createElement("div");
@@ -813,7 +1057,7 @@ function renderTicket(){
   $("tMeta").innerHTML = "<b>" + t.issue + "</b><br>校验码 " +
     t.code.slice(0,4) + " " + t.code.slice(4,8) + " " + t.code.slice(8,12) +
     "<br>覆盖膜刮开不可恢复";
-  clearedPct = 0; updateProgress();
+  clearedPct = 0; zoneDone = 0; zoneTotal = t.lucky.length + t.cells.length; updateProgress();
   requestAnimationFrame(function(){
     sizeCoat();
     if(!t.settled) paintCoat(); else coat.classList.add("gone");
@@ -823,6 +1067,7 @@ function renderTicket(){
 /* ============ 银灰覆盖膜：颗粒质感 + 不规则刮痕 + 碎屑 ============ */
 var coat = $("coat"), ctx = coat.getContext("2d");
 var scratching = false, lastPt = null, clearedPct = 0, lastMeasure = 0, lastFlake = 0;
+var zoneDone = 0, zoneTotal = 0, lastVibrate = 0;
 
 function sizeCoat(){
   var r = $("playArea").getBoundingClientRect();
@@ -898,24 +1143,51 @@ function paintCoat(){
 }
 function updateProgress(){
   $("pfill").style.width = clearedPct + "%";
-  $("ptext").textContent = "覆盖膜已刮 " + Math.floor(clearedPct) + "%";
+  $("ptext").textContent = "区域 " + zoneDone + "/" + zoneTotal +
+    " 已刮开 · 涂层 " + Math.floor(clearedPct) + "%";
 }
 function measureCleared(){
   var w = coat.width, h = coat.height; if(!w||!h) return;
+  var data;
+  try{ data = ctx.getImageData(0,0,w,h).data; }catch(e){ return; }
+  function alphaAt(x,y){ return data[(y*w+x)*4+3]; }
   var step = 5, clear = 0, total = 0;
-  try{
-    var data = ctx.getImageData(0,0,w,h).data;
-    for(var y=0;y<h;y+=step) for(var x=0;x<w;x+=step){
-      total++; if(data[(y*w+x)*4+3] < 40) clear++;
-    }
-  }catch(e){ return; }
+  for(var y=0;y<h;y+=step) for(var x=0;x<w;x+=step){
+    total++; if(alphaAt(x,y) < 40) clear++;
+  }
   clearedPct = total ? clear/total*100 : 0;
+  /* 每个刮区（幸运号码球 + 每个号码格）单独算清除率：
+     全部区域都刮开，或整张涂层清除率达 95%，才揭晓；
+     没刮完绝不结算、不高亮、不提示中没中。 */
+  var playRect = $("playArea").getBoundingClientRect();
+  var sx = w / playRect.width, sy = h / playRect.height;
+  var zones = [];
+  Array.prototype.forEach.call($("luckyBalls").children, function(el){ zones.push(el); });
+  Array.prototype.forEach.call($("grid").children, function(el){ zones.push(el); });
+  zoneTotal = zones.length;
+  zoneDone = 0;
+  zones.forEach(function(el){
+    var r = el.getBoundingClientRect();
+    var x0 = Math.max(0, Math.floor((r.left-playRect.left+3)*sx));
+    var x1 = Math.min(w-1, Math.ceil((r.right-playRect.left-3)*sx));
+    var y0 = Math.max(0, Math.floor((r.top-playRect.top+3)*sy));
+    var y1 = Math.min(h-1, Math.ceil((r.bottom-playRect.top-3)*sy));
+    var zc = 0, zt = 0;
+    for(var zy=y0; zy<=y1; zy+=4) for(var zx=x0; zx<=x1; zx+=4){
+      zt++; if(alphaAt(zx,zy) < 40) zc++;
+    }
+    if(zt && zc/zt >= 0.62) zoneDone++;
+  });
   updateProgress();
-  if(clearedPct >= 50 && S.current && !S.current.settled) settleCurrent();
+  renderImmChrome();
+  if(S.current && !S.current.settled &&
+     (clearedPct >= 95 || (zoneTotal > 0 && zoneDone >= zoneTotal))){
+    settleCurrent();
+  }
 }
 function stamp(x, y){
   /* 主刮痕 + 边缘随机小圆，刮痕边缘不规则、带撕裂感 */
-  var r = 24 + Math.random()*5;
+  var r = 28 + Math.random()*5;
   ctx.globalAlpha = .96;
   ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
   for(var i=0;i<15;i++){
@@ -978,6 +1250,10 @@ function scratchTo(pt, e){
   }
   lastPt = pt;
   sndScratch();
+  var vnow = performance.now();
+  if(navigator.vibrate && vnow - lastVibrate > 140){
+    lastVibrate = vnow; navigator.vibrate(4);
+  }
   if(e) spawnFlakes(e.clientX, e.clientY);
   var now = performance.now();
   if(now - lastMeasure > 150){ lastMeasure = now; measureCleared(); }
@@ -999,21 +1275,21 @@ function endScratch(){
 coat.addEventListener("pointerup", endScratch);
 coat.addEventListener("pointercancel", endScratch);
 coat.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+function refitCoat(){
+  if(!S.current || S.current.settled) return;
+  if(clearedPct === 0 && zoneDone === 0){ sizeCoat(); paintCoat(); return; }
+  var tmp = document.createElement("canvas");
+  tmp.width = coat.width; tmp.height = coat.height;
+  tmp.getContext("2d").drawImage(coat,0,0);
+  var r = sizeCoat();
+  ctx.globalCompositeOperation = "source-over";
+  ctx.drawImage(tmp, 0, 0, r.width, r.height);
+  ctx.globalCompositeOperation = "destination-out";
+}
 var resizeTimer = null;
 window.addEventListener("resize", function(){
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(function(){
-    if(!S.current || S.current.settled) return;
-    if(clearedPct === 0){ sizeCoat(); paintCoat(); return; }
-    /* 保留已刮痕迹，按新尺寸缩放重绘 */
-    var tmp = document.createElement("canvas");
-    tmp.width = coat.width; tmp.height = coat.height;
-    tmp.getContext("2d").drawImage(coat,0,0);
-    var r = sizeCoat();
-    ctx.globalCompositeOperation = "source-over";
-    ctx.drawImage(tmp, 0, 0, r.width, r.height);
-    ctx.globalCompositeOperation = "destination-out";
-  }, 160);
+  resizeTimer = setTimeout(refitCoat, 160);
 });
 
 /* ============ 结算与动画 ============ */
@@ -1022,7 +1298,7 @@ function settleTicket(t){
   t.settled = true;
   S.settled++; if(t.prize>0) S.wins++;
   S.won += t.prize; S.balance += t.prize;
-  S.history.unshift({ price:t.price, prize:t.prize, t:Date.now() });
+  S.history.unshift({ price:t.price, style:t.style, prize:t.prize, t:Date.now() });
   if(S.history.length > 50) S.history.length = 50;
 }
 function markCells(t){
@@ -1036,7 +1312,7 @@ function settleCurrent(){
   settleTicket(t);
   if(S.batchTotal > 1) S.batchDone++;
   coat.classList.add("gone");
-  clearedPct = 100; updateProgress();
+  clearedPct = 100; zoneDone = zoneTotal; updateProgress();
   markCells(t);
   $("scratchCtl").style.display = "none";
   save(); renderAll();
@@ -1054,38 +1330,42 @@ function celebrate(prize, cost){
     sndLose();
   }
 }
-function showResult(t, batch){
+function showResult(t){
   var box = $("result");
-  if(batch){
-    var net = batch.totalPrize - batch.totalCost;
-    box.className = "result show " + (batch.totalPrize>0 ? "win" : "lose");
-    var cellsHtml = batch.prizes.map(function(p){
-      return "<div class='"+(p>0?"":"zero")+"'>"+(p>0 ? moneyShort(p) : "未中")+"</div>";
-    }).join("");
-    box.innerHTML =
-      "<div class='r-big'>"+(batch.totalPrize>0 ? "10 张共中奖 " + money(batch.totalPrize) : "10 张都没中")+"</div>"+
-      "<div class='r-sub'>投入 "+money(batch.totalCost)+" · 净"+(net>=0?"赚":"亏")+" "+money(Math.abs(net))+
-      (batch.totalPrize===0 ? "<br>"+COMFORT[Math.floor(Math.random()*COMFORT.length)] : "")+"</div>"+
-      "<div class='batch-summary'>"+cellsHtml+"</div>";
-    return;
-  }
   var hasNext = S.queue.length > 0;
-  var nextBtn = hasNext
-    ? "<button class='next-btn' id='nextBtn'>刮下一张（剩 "+S.queue.length+" 张）</button>" : "";
+  var actions = hasNext
+    ? "<div class='r-actions'><button class='next-btn' id='nextBtn'>刮下一张（剩 "+S.queue.length+" 张）</button></div>"
+    : "<div class='r-actions'><button class='next-btn' id='againBtn'>再来一张同款</button>"+
+      "<button class='ghost-btn' id='changeBtn'>换个样式</button></div>";
   if(t.prize > 0){
     var tag = t.prize >= 100000 ? "大奖降临！" :
               t.prize >= 10000 ? "中大奖了！" :
               t.prize === t.price ? "回本啦" : "中奖啦！";
     box.className = "result show win";
     box.innerHTML = "<div class='r-big'>"+tag+" +"+money(t.prize)+"</div>"+
-      "<div class='r-sub'>奖金已计入 CNY 余额"+(hasNext ? "，还有 "+S.queue.length+" 张等着刮" : "")+"</div>"+nextBtn;
+      "<div class='r-sub'>全部刮完，揭晓啦 · 奖金已计入 CNY 余额"+
+      (hasNext ? "，还有 "+S.queue.length+" 张等着刮" : "")+"</div>"+actions;
   }else{
     box.className = "result show lose";
     box.innerHTML = "<div class='r-big'>这张未中奖</div>"+
-      "<div class='r-sub'>"+COMFORT[Math.floor(Math.random()*COMFORT.length)]+"</div>"+nextBtn;
+      "<div class='r-sub'>全部刮完，揭晓啦 · "+
+      COMFORT[Math.floor(Math.random()*COMFORT.length)]+"</div>"+actions;
   }
   var nb = $("nextBtn");
   if(nb) nb.onclick = function(){ sndClick(); nextTicket(); };
+  var ab = $("againBtn");
+  if(ab) ab.onclick = function(){
+    sndClick();
+    var price = t.price, style = t.style;
+    exitImm();
+    S.denom = price; S.style = style;
+    buy(1);
+  };
+  var cb = $("changeBtn");
+  if(cb) cb.onclick = function(){
+    sndClick(); exitImm();
+    $("styles").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"center"});
+  };
 }
 function flyNotes(n){
   if(REDUCED) return;
@@ -1129,6 +1409,38 @@ function confetti(){
   }
 }
 
+/* ============ 沉浸刮票 ============ */
+var immersive = false;
+function enterImm(){
+  immersive = true;
+  document.body.classList.add("immersive");
+  window.scrollTo(0,0);
+  renderImmChrome();
+  requestAnimationFrame(refitCoat);
+}
+function exitImm(){
+  immersive = false;
+  document.body.classList.remove("immersive");
+  renderImmChrome();
+  requestAnimationFrame(refitCoat);
+}
+function renderImmChrome(){
+  var t = S.current;
+  if(t){
+    $("immTitle").textContent = styleById(t.style).name + " · 面值 " + money(t.price);
+    $("immSub").textContent = "余额 " + money(S.balance) + " · " +
+      (t.settled ? "已揭晓" :
+        "区域 " + zoneDone + "/" + zoneTotal + " · 全部刮完才揭晓") +
+      (S.queue.length ? " · 后面还有 " + S.queue.length + " 张" : "");
+  }else{
+    $("immTitle").textContent = "沉浸刮票";
+    $("immSub").textContent = "余额 " + money(S.balance);
+  }
+  $("exitImmBtn").textContent = (t && !t.settled) ? "暂存退出" : "退出沉浸";
+  $("resumeBtn").className = "resume-bar" +
+    ((t && !t.settled && !immersive) ? " show" : "");
+}
+
 /* ============ 买票流程 ============ */
 function insufficient(){
   var pill = $("balancePill");
@@ -1145,49 +1457,30 @@ function buy(count){
   audio(); sndBuy();
   S.balance -= cost; S.spent += cost;
   var tickets = [];
-  for(var i=0;i<count;i++) tickets.push(makeTicket(S.denom));
+  for(var i=0;i<count;i++) tickets.push(makeTicket(S.denom, S.style));
   S.current = tickets[0];
   S.queue = tickets.slice(1);
   S.batchTotal = count; S.batchDone = 0;
   $("result").className = "result"; $("result").innerHTML = "";
+  enterImm();
   save(); renderAll(); renderTicket();
-  $("ticket").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"start"});
 }
 function nextTicket(){
   if(!S.queue.length) return;
   S.current = S.queue.shift();
   $("result").className = "result"; $("result").innerHTML = "";
+  enterImm();
   save(); renderAll(); renderTicket();
-  $("ticket").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"start"});
 }
-function revealAll(){
-  var all = [];
-  if(S.current && !S.current.settled) all.push(S.current);
-  all = all.concat(S.queue);
-  if(!all.length) return;
-  var prizes = [], totalCost = 0;
-  all.forEach(function(t){
-    totalCost += t.price;
-    settleTicket(t);
-    prizes.push(t.prize);
-  });
-  if(S.batchTotal > 1) S.batchDone = S.batchTotal;
-  S.queue = [];
-  coat.classList.add("gone");
-  clearedPct = 100; updateProgress();
-  if(S.current) markCells(S.current);
-  $("scratchCtl").style.display = "none";
-  var totalPrize = prizes.reduce(function(a,b){ return a+b; },0);
-  save(); renderAll();
-  showResult(null, { prizes:prizes, totalPrize:totalPrize, totalCost:totalCost });
-  celebrate(totalPrize, totalCost);
-}
-
 /* ============ 事件 ============ */
 $("buy1").onclick = function(){ buy(1); };
 $("buy10").onclick = function(){ buy(10); };
-$("revealBtn").onclick = function(){ sndClick(); settleCurrent(); };
-$("revealAllBtn").onclick = function(){ sndClick(); revealAll(); };
+$("exitImmBtn").onclick = function(){
+  sndClick(); exitImm();
+  if(S.current && !S.current.settled)
+    $("resumeBtn").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"center"});
+};
+$("resumeBtn").onclick = function(){ sndClick(); enterImm(); };
 $("topupBtn").onclick = function(){
   S.balance += 1000;
   delete $("topupBtn").dataset.sticky;
@@ -1213,8 +1506,9 @@ $("resetBtn").onclick = function(){
   }
   clearTimeout(resetTimer); resetArmed = false;
   $("resetBtn").textContent = "清空记录并重置余额为 ¥1,000";
-  var keepSound = S.sound, keepDenom = S.denom;
-  S = freshState(); S.sound = keepSound; S.denom = keepDenom;
+  var keepSound = S.sound, keepDenom = S.denom, keepStyle = S.style;
+  S = freshState(); S.sound = keepSound; S.denom = keepDenom; S.style = keepStyle;
+  immersive = false; document.body.classList.remove("immersive");
   displayBalance = 1000;
   delete $("topupBtn").dataset.sticky;
   $("result").className = "result"; $("result").innerHTML = "";
@@ -1223,6 +1517,9 @@ $("resetBtn").onclick = function(){
 
 /* ============ 初始化 ============ */
 renderSoundBtn();
+if(S.current && !S.current.settled){
+  immersive = true; document.body.classList.add("immersive");
+}
 renderAll();
 renderTicket();
 if(S.current && S.current.settled) showResult(S.current);
