@@ -92,13 +92,110 @@
   .buy:active{ transform:translateY(2px); }
   .buy:disabled{ opacity:.45; transform:none; }
 
-  .topup{
-    display:none; width:100%; margin-top:10px; border:2px dashed var(--gold);
-    background:rgba(245,197,66,.14); color:var(--gold2); border-radius:15px;
-    padding:13px; font-size:15.5px; font-weight:800; cursor:pointer; min-height:50px;
+  /* ---------- debt bar / loan ---------- */
+  .debtbar{
+    display:flex; align-items:center; gap:10px; margin-top:10px;
+    background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.38));
+    border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:9px 10px 9px 14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 8px 18px rgba(0,0,0,.3);
   }
-  .topup.show{ display:block; animation:pulse 1.2s ease-in-out infinite; }
-  @keyframes pulse{ 50%{ background:rgba(245,197,66,.3);} }
+  .debtbar.owing{ border-color:rgba(224,69,58,.75); background:linear-gradient(180deg,rgba(90,10,14,.55),rgba(40,4,6,.5)); }
+  .debtbar .d-main{ flex:1; min-width:0; }
+  .debtbar .d-lbl{ font-size:11.5px; color:var(--muted); letter-spacing:1px; }
+  .debtbar.owing .d-lbl{ color:#ffb3a0; }
+  .debtbar .d-amt{ font-size:21px; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums; color:#e8dcc0; }
+  .debtbar.owing .d-amt{ color:#ff6b5e; text-shadow:0 2px 10px rgba(224,69,58,.45); }
+  .debtbar .d-sub{ font-size:11.5px; color:var(--muted); margin-top:1px; font-variant-numeric:tabular-nums;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .loanbtn{
+    flex:none; border:1px solid rgba(245,197,66,.65); cursor:pointer; min-height:48px;
+    background:linear-gradient(180deg,#e0453a,#a3161c); color:#fff3d6;
+    border-radius:13px; padding:8px 16px; font-size:15px; font-weight:900; letter-spacing:1px;
+    box-shadow:0 6px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .loanbtn small{ display:block; font-size:10.5px; font-weight:700; opacity:.9; letter-spacing:.5px; }
+  .loanbtn:active{ transform:translateY(2px); }
+
+  .loan-overlay{
+    display:none; position:fixed; inset:0; z-index:80;
+    background:rgba(3,8,6,.72); backdrop-filter:blur(3px);
+    align-items:flex-end; justify-content:center; padding:14px;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);
+  }
+  .loan-overlay.show{ display:flex; }
+  .loan-panel{
+    width:100%; max-width:460px; border-radius:20px; padding:20px 18px 16px;
+    background:linear-gradient(180deg,#1d2b24,#101a15);
+    border:1.5px solid rgba(224,69,58,.65);
+    box-shadow:0 30px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.1);
+    animation:loanup .32s cubic-bezier(.2,1.2,.4,1);
+    max-height:calc(100dvh - 40px); overflow-y:auto;
+  }
+  @keyframes loanup{ from{ transform:translateY(34px); opacity:0; } }
+  .loan-panel h3{ margin:0; font-size:22px; letter-spacing:2px; color:#ff8a7a; }
+  .loan-panel h3 .ten{
+    display:inline-block; vertical-align:3px; margin-left:8px; font-size:12px; letter-spacing:1px;
+    color:#fff3d6; background:linear-gradient(180deg,#e0453a,#a3161c);
+    border-radius:999px; padding:3px 10px;
+  }
+  .loan-panel .loan-desc{ margin:8px 0 0; font-size:13.5px; line-height:1.7; color:#e8dcc0; }
+  .loan-panel .loan-desc b{ color:#ff8a7a; }
+  .loan-field{ margin-top:15px; }
+  .loan-field label{ display:block; font-size:13px; font-weight:800; letter-spacing:1px; color:var(--gold2); margin-bottom:7px; }
+  .loan-input-wrap{ position:relative; }
+  .loan-input-wrap .yen{
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    font-size:20px; font-weight:900; color:var(--gold2); pointer-events:none;
+  }
+  .loan-input{
+    width:100%; border-radius:14px; border:1.5px solid rgba(245,197,66,.55);
+    background:rgba(0,0,0,.45); color:var(--cream);
+    font-size:26px; font-weight:900; font-variant-numeric:tabular-nums;
+    padding:12px 14px 12px 40px; min-height:58px; outline:none;
+  }
+  .loan-input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,197,66,.3); }
+  .loan-input.bad{ border-color:#e0453a; box-shadow:0 0 0 3px rgba(224,69,58,.3); }
+  .loan-chips{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .loan-chip{
+    border:1px solid rgba(245,197,66,.45); background:rgba(0,0,0,.35); color:var(--gold2);
+    border-radius:11px; padding:10px 2px; font-size:14.5px; font-weight:900; cursor:pointer;
+    min-height:44px; font-variant-numeric:tabular-nums;
+  }
+  .loan-chip.on{ background:linear-gradient(180deg,#ffdf8e,#f5c542); color:#6b4700; border-color:var(--gold); }
+  .loan-err{ display:none; margin-top:9px; font-size:13px; font-weight:700; color:#ff8a7a; line-height:1.5; }
+  .loan-err.show{ display:block; }
+  .loan-sum{ margin-top:14px; border-top:1.5px dashed rgba(245,197,66,.35); padding-top:11px; }
+  .loan-sum .row{ display:flex; justify-content:space-between; align-items:baseline; padding:4px 0; font-size:14px; color:#e8dcc0; }
+  .loan-sum .row b{ font-size:17px; font-variant-numeric:tabular-nums; }
+  .loan-sum .row .get{ color:#5eeaa0; }
+  .loan-sum .row .owe{ color:#ff6b5e; font-size:20px; }
+  .loan-actions{ display:grid; grid-template-columns:1fr 1.6fr; gap:10px; margin-top:16px; }
+  .loan-cancel{
+    border:1.5px solid rgba(255,246,224,.35); background:transparent; color:var(--cream);
+    border-radius:14px; padding:13px; font-size:15.5px; font-weight:800; cursor:pointer; min-height:52px;
+  }
+  .loan-confirm{
+    border:none; border-radius:14px; padding:13px; cursor:pointer; min-height:52px;
+    background:linear-gradient(180deg,#e0453a,#a3161c); color:#fff3d6;
+    font-size:16.5px; font-weight:900; letter-spacing:1px;
+    box-shadow:0 8px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .loan-confirm:disabled{ opacity:.42; cursor:default; }
+  .loan-confirm:active:not(:disabled){ transform:translateY(2px); }
+  .repay-line{
+    display:inline-block; margin-top:9px; padding:6px 16px; border-radius:999px;
+    background:linear-gradient(180deg,#e0453a,#a3161c); color:#fff3d6;
+    font-size:15px; font-weight:900; font-variant-numeric:tabular-nums;
+    box-shadow:0 6px 14px rgba(0,0,0,.35);
+    animation:repaypop .65s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes repaypop{ 0%{ transform:scale(.6) translateY(12px); opacity:0; }
+    60%{ transform:scale(1.1); opacity:1; } 100%{ transform:scale(1); } }
+  .float-text{
+    position:fixed; z-index:70; pointer-events:none; transform:translate(-50%,-50%);
+    font-size:24px; font-weight:900; letter-spacing:1px; white-space:nowrap;
+    text-shadow:0 3px 10px rgba(0,0,0,.65); font-variant-numeric:tabular-nums;
+  }
 
 
   /* ---------- style picker (horizontal snap row, user-requested) ---------- */
@@ -567,7 +664,7 @@
     .balance .amt{ font-size:20px; }
   }
   @media (prefers-reduced-motion: reduce){
-    .topup.show{ animation:none; } .cell.hit,.result.show{ animation:none; }
+    .loan-panel,.repay-line{ animation:none; } .cell.hit,.result.show{ animation:none; }
     .cell.hit.sym-hit,.cell.hit.sym-hit .sym svg{ animation:none; }
     #coat{ transition:none; }
   }
@@ -588,6 +685,15 @@
     <button class="soundbtn" id="soundBtn" aria-label="音效开关">音效 开</button>
   </div>
 
+  <div class="debtbar" id="debtBar">
+    <div class="d-main">
+      <div class="d-lbl">贷款欠款 · 10 倍高利贷</div>
+      <div class="d-amt" id="debtAmt">¥0</div>
+      <div class="d-sub" id="debtSub">没钱了可以贷款，中奖先还欠款</div>
+    </div>
+    <button class="loanbtn" id="loanBtn">贷款<small>1000 起贷 · 无限贷</small></button>
+  </div>
+
   <div class="secrow">
     <h2>选择样式</h2>
     <span>横滑选一款</span>
@@ -603,7 +709,6 @@
     <button class="buy buy1" id="buy1">买 1 张<small id="buy1Sub"></small></button>
     <button class="buy buy10" id="buy10">连买 10 张<small id="buy10Sub"></small></button>
   </div>
-  <button class="topup" id="topupBtn">余额不足 · 补充模拟余额 ¥1,000</button>
 
   <div class="ticket-zone">
     <div class="imm-bar" id="immBar">
@@ -688,7 +793,9 @@
         2. 用手指或鼠标刮开银灰覆盖膜，幸运号码和每个「我的号码」格都要刮开，全部刮完才会揭晓结果，没刮完不会提前显示。<br>
         3. 任意「我的号码」与任意「幸运号码」相同，即中该号码下方所示奖金。<br>
         4. 刮到幸运符号（锦鲤、元宝、福字、金蛋等）不用对号码，直接中该格下方所示奖金。<br>
-        5. 中奖奖金自动计入 CNY 模拟余额；连买的票逐张刮、逐张揭晓。
+        5. 连买的票逐张刮、逐张揭晓。<br>
+        6. 没钱买票可以<b>贷款</b>：¥1,000 起贷，金额自定但必须是 10 的倍数，可以无限贷、多次贷；<b>10 倍高利贷</b>，贷多少到账多少，应还金额是贷款额的 10 倍。<br>
+        7. 中奖奖金<b>先自动还欠款</b>，还清后剩下的才进 CNY 模拟余额；欠款总额常驻显示在页面上方。
       </p>
     </div>
   </details>
@@ -698,13 +805,45 @@
     <div class="body">
       <ul class="hist" id="histList"></ul>
       <div class="empty" id="histEmpty">还没刮过，第一张说不定就中大奖</div>
-      <button class="reset" id="resetBtn">清空记录并重置余额为 ¥1,000</button>
+      <button class="reset" id="resetBtn">清空记录、欠款清零并重置余额为 ¥1,000</button>
     </div>
   </details>
 
   <p class="foot">金额均为虚拟 CNY，仅供模拟娱乐，无现金价值<br>刮着玩就好，别上头</p>
 </div>
 <div class="disclaimer">模拟娱乐 · 非真实彩票</div>
+
+<div class="loan-overlay" id="loanOverlay">
+  <div class="loan-panel" role="dialog" aria-modal="true" aria-labelledby="loanTitle">
+    <h3 id="loanTitle">高利贷贷款<span class="ten">应还 10 倍</span></h3>
+    <p class="loan-desc" id="loanDesc">贷多少到账多少，应还金额是贷款额的 <b>10 倍</b>。可以无限贷、多次贷；刮中奖金先自动还欠款，剩下的才进余额。</p>
+    <div class="loan-field">
+      <label for="loanInput">贷款金额（¥1,000 起贷，必须是 10 的倍数）</label>
+      <div class="loan-input-wrap">
+        <span class="yen">¥</span>
+        <input class="loan-input" id="loanInput" type="number" inputmode="numeric"
+               min="1000" step="10" value="1000" autocomplete="off"
+               aria-label="贷款金额，1000起贷，必须是10的倍数" />
+      </div>
+      <div class="loan-chips" id="loanChips">
+        <button class="loan-chip" data-amt="1000">¥1,000</button>
+        <button class="loan-chip" data-amt="5000">¥5,000</button>
+        <button class="loan-chip" data-amt="10000">¥10,000</button>
+        <button class="loan-chip" data-amt="50000">¥50,000</button>
+      </div>
+      <div class="loan-err" id="loanErr" aria-live="polite"></div>
+    </div>
+    <div class="loan-sum">
+      <div class="row"><span>到账金额</span><b class="get" id="loanGet">¥1,000</b></div>
+      <div class="row"><span>应还金额（×10）</span><b class="owe" id="loanOwe">¥10,000</b></div>
+      <div class="row"><span>贷款后总欠款</span><b id="loanTotal">¥10,000</b></div>
+    </div>
+    <div class="loan-actions">
+      <button class="loan-cancel" id="loanCancel">先不贷了</button>
+      <button class="loan-confirm" id="loanConfirm">确认贷款</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -746,8 +885,9 @@ function styleById(id){
 }
 /* 幸运符号：刮到即中该格奖金，不用对号码。
    符号中奖率保持每张 17% 不变，连刮 10 张至少刮到一张符号的概率约 84%。
-   大奖加倍后总中奖率上升，符号占中奖票的比例相应下降，
-   但每张票的符号中奖率仍恰为 17%。锦鲤占符号的一半，其余按样式。 */
+   其中符号中大奖（奖金 ¥1,000 及以上）的概率在均匀分摊基础上翻倍：
+   大奖各档概率同步上调且全部以幸运符号形式出（见 tiersFor），
+   符号总率仍恰为 17%。锦鲤占符号的一半，其余按样式。 */
 var SYMBOL_RATE = 17;
 var SYMBOLS = {
   koi:   { name:"锦鲤", svg:"<svg viewBox='0 0 72 44' role='img' aria-label='锦鲤'><path d='M16 22 L3 9 Q8 22 3 35 Z' fill='#e85d1f'/><path d='M13 22 Q28 5 52 9 Q67 13 69 22 Q67 31 52 35 Q28 39 13 22Z' fill='#f2762e'/><ellipse cx='38' cy='27' rx='15' ry='7' fill='#fff3e0' opacity='.85'/><circle cx='30' cy='16' r='5.5' fill='#c1272d'/><circle cx='46' cy='28' r='4' fill='#c1272d'/><path d='M34 32 Q40 40 48 38 Q42 33 38 30Z' fill='#e85d1f'/><path d='M55 12 Q60 22 55 32' fill='none' stroke='#c24e12' stroke-width='2.4'/><circle cx='60' cy='18' r='3.4' fill='#fff'/><circle cx='60.8' cy='18' r='1.9' fill='#33241a'/></svg>" },
@@ -794,16 +934,43 @@ function tiersFor(price){
     return { prize:prize, prob:boostedProb(prize, t.prob) };
   });
   var topProb = boostedProb(plan.top, plan.topProb);
+  /* 符号中大奖（奖金 ¥1,000 及以上）在均匀分摊基础上翻倍，符号总率仍为 17%。
+     均匀分摊时符号已占中奖票七成左右，单靠改份额翻不了倍（会超过 100%），
+     故同步把大奖各档概率乘以 2×(17/原总中奖率)（约 1.39~1.50 倍），
+     且大奖全部以幸运符号形式出，于是符号中大奖概率恰为原来的 2 倍；
+     小奖各档概率不变，增加的概率由未中奖档让出，
+     剩余符号预算（17 − 大奖符号概率）分给小奖。 */
+  var winProb0 = boosted.reduce(function(s,t){ return s+t.prob; },0) + topProb;
+  var bigScale = 2 * SYMBOL_RATE / winProb0;
+  if(bigScale > 1){
+    boosted.forEach(function(t){ if(t.prize>=BIG_PRIZE_MIN) t.prob *= bigScale; });
+    if(plan.top>=BIG_PRIZE_MIN) topProb *= bigScale;
+  }
   var winProb = boosted.reduce(function(s,t){ return s+t.prob; },0) + topProb;
   var tiers = [{ prize:0, prob:100-winProb }];
-  /* 各奖级按同一比例分出符号中奖，符号中奖率合计恰为每张 SYMBOL_RATE%（17%，不变） */
-  var symShare = SYMBOL_RATE / winProb;
-  boosted.forEach(function(t){ tiers.push({ prize:t.prize, prob:t.prob, symProb:t.prob*symShare }); });
-  tiers.push({ prize:plan.top, prob:topProb, symProb:topProb*symShare, top:true });
+  var bigProb = boosted.reduce(function(s,t){ return s + (t.prize>=BIG_PRIZE_MIN ? t.prob : 0); },0)
+              + (plan.top>=BIG_PRIZE_MIN ? topProb : 0);
+  var smallProb = winProb - bigProb;
+  var bigShare = 1;
+  var smallShare = smallProb > 0 ? (SYMBOL_RATE-bigProb)/smallProb : 0;
+  function symProbOf(prize, prob){
+    return prob * (prize>=BIG_PRIZE_MIN ? bigShare : smallShare);
+  }
+  boosted.forEach(function(t){ tiers.push({ prize:t.prize, prob:t.prob, symProb:symProbOf(t.prize,t.prob) }); });
+  tiers.push({ prize:plan.top, prob:topProb, symProb:symProbOf(plan.top,topProb), top:true });
   return tiers;
 }
 function winRateFor(price){
   return tiersFor(price).reduce(function(s,t){ return s + (t.prize>0 ? t.prob : 0); },0);
+}
+/* 已中某奖级时，这张票以幸运符号形式中奖的条件概率（大奖档为均匀分摊的 2 倍） */
+function symbolChanceFor(price, prize){
+  var tiers = tiersFor(price);
+  for(var i=0;i<tiers.length;i++){
+    if(tiers[i].prize === prize && tiers[i].prob > 0)
+      return (tiers[i].symProb||0) / tiers[i].prob;
+  }
+  return 0;
 }
 var SAVE_KEY = "gua-cai-piao-mo-ni-save-v2-cny";
 var COMFORT = [
@@ -839,8 +1006,12 @@ if(!S.style || !STYLES.some(function(x){ return x.id===S.style; }))
 [S.current].concat(S.queue||[]).forEach(function(t){
   if(t && !t.style) t.style = LEGACY_STYLE[t.price] || "jinyu";
 });
+/* 旧存档没有贷款字段，补齐为无欠款 */
+if(!(S.debt >= 0)) S.debt = 0;
+if(!(S.borrowed >= 0)) S.borrowed = 0;
+if(!(S.repaid >= 0)) S.repaid = 0;
 function freshState(){
-  return { balance:1000, denom:10, style:"jinyu", sound:true, spent:0, won:0,
+  return { balance:1000, debt:0, borrowed:0, repaid:0, denom:10, style:"jinyu", sound:true, spent:0, won:0,
            settled:0, wins:0, history:[], current:null, queue:[],
            batchTotal:0, batchDone:0 };
 }
@@ -912,7 +1083,7 @@ function makeTicket(price, styleId){
   var lucky = pool.slice(0, plan.lucky);
   var others = pool.slice(plan.lucky);
   var winIdx = prize > 0 ? Math.floor(Math.random()*cellCount) : -1;
-  var winSymbol = (prize > 0 && Math.random() < SYMBOL_RATE / winRateFor(price)) ? pickSymbol(style) : null;
+  var winSymbol = (prize > 0 && Math.random() < symbolChanceFor(price, prize)) ? pickSymbol(style) : null;
   var decoyMults = [1,1,1,2,2,5,5,10,10,20,50,100,500];
   var cells = [];
   for(var i=0;i<cellCount;i++){
@@ -994,13 +1165,21 @@ function renderDenoms(){
   $("buy10Sub").textContent = "支付 " + money(S.denom*10);
   $("buy1").disabled = busy();
   $("buy10").disabled = busy();
-  if(S.balance < 100) $("topupBtn").className = "topup show";
-  else if(!$("topupBtn").dataset.sticky) $("topupBtn").className = "topup";
   var plan = PLANS[S.denom];
   var st = styleById(S.style);
   $("phTheme").textContent = st.name;
   $("phMeta").textContent = st.tag + " · 面值 " + money(plan.price) + " · 最高奖金 " +
     money(plan.top) + " · " + cellsFor(S.denom, st) + " 个我的号码";
+}
+function renderDebt(){
+  var owing = S.debt > 0;
+  $("debtBar").className = "debtbar" + (owing ? " owing" : "");
+  $("debtAmt").textContent = money(S.debt);
+  $("debtSub").textContent = owing
+    ? "借入 " + money(S.borrowed) + " · 已还 " + money(S.repaid) + " · 中奖先还"
+    : (S.borrowed > 0
+        ? "已还清 · 借入 " + money(S.borrowed) + " · 已还 " + money(S.repaid)
+        : "没钱了可以贷款，中奖先还欠款");
 }
 function renderStats(){
   $("stSpent").textContent = moneyAdaptive(S.spent);
@@ -1016,9 +1195,15 @@ function renderHistory(){
     var li = document.createElement("li");
     var d = new Date(h.t);
     var time = (d.getMonth()+1)+"/"+d.getDate()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes());
-    li.innerHTML = "<span class='h-price'>"+money(h.price)+"票"+(h.style ? " · "+styleById(h.style).name : "")+"</span>"+
-      "<span class='h-res "+(h.prize>0?"w":"l")+"'>"+(h.prize>0 ? "中奖 "+moneyShort(h.prize)+(h.symbol && SYMBOLS[h.symbol] ? " · "+SYMBOLS[h.symbol].name : "") : "未中奖")+"</span>"+
-      "<span class='h-time'>"+time+"</span>";
+    if(h.type === "loan"){
+      li.innerHTML = "<span class='h-price'>高利贷</span>"+
+        "<span class='h-res' style='color:#ff8a7a'>贷款到账 "+moneyShort(h.amount)+" · 应还 "+moneyShort(h.amount*10)+"</span>"+
+        "<span class='h-time'>"+time+"</span>";
+    }else{
+      li.innerHTML = "<span class='h-price'>"+money(h.price)+"票"+(h.style ? " · "+styleById(h.style).name : "")+"</span>"+
+        "<span class='h-res "+(h.prize>0?"w":"l")+"'>"+(h.prize>0 ? "中奖 "+moneyShort(h.prize)+(h.symbol && SYMBOLS[h.symbol] ? " · "+SYMBOLS[h.symbol].name : "")+(h.repaid>0 ? " · 还贷 "+moneyShort(h.repaid) : "") : "未中奖")+"</span>"+
+        "<span class='h-time'>"+time+"</span>";
+    }
     ul.appendChild(li);
   });
 }
@@ -1031,7 +1216,7 @@ function renderBatchBar(){
   }
 }
 function renderAll(){
-  renderBalance(); renderStyles(); renderDenoms(); renderStats();
+  renderBalance(); renderDebt(); renderStyles(); renderDenoms(); renderStats();
   renderHistory(); renderBatchBar(); renderImmChrome();
 }
 
@@ -1330,8 +1515,16 @@ function settleTicket(t){
   if(t.settled) return;
   t.settled = true;
   S.settled++; if(t.prize>0) S.wins++;
-  S.won += t.prize; S.balance += t.prize;
-  S.history.unshift({ price:t.price, style:t.style, prize:t.prize, symbol:t.symbol||null, t:Date.now() });
+  S.won += t.prize;
+  /* 奖金先自动还欠款，还清后剩下的才进余额 */
+  t.repaid = Math.min(S.debt, t.prize);
+  t.credited = t.prize - t.repaid;
+  S.debt -= t.repaid;
+  S.repaid += t.repaid;
+  S.balance += t.credited;
+  t.debtAfter = S.debt;
+  S.history.unshift({ price:t.price, style:t.style, prize:t.prize, symbol:t.symbol||null,
+                      repaid:t.repaid, t:Date.now() });
   if(S.history.length > 50) S.history.length = 50;
 }
 function markCells(t){
@@ -1352,6 +1545,24 @@ function settleCurrent(){
   save(); renderAll();
   showResult(t);
   celebrate(t.prize, t.price);
+  if(t.repaid > 0) floatText("还贷 −"+money(t.repaid), "#ff8a7a");
+  if(t.repaid > 0 && S.debt === 0)
+    setTimeout(function(){ floatText("欠款还清啦！", "#5eeaa0"); }, 650);
+}
+function floatText(text, color){
+  if(REDUCED) return;
+  var r = $("playArea").getBoundingClientRect();
+  var el = document.createElement("div");
+  el.className = "float-text"; el.textContent = text; el.style.color = color;
+  el.style.left = (r.left + r.width/2) + "px";
+  el.style.top = (r.top + r.height*0.42) + "px";
+  document.body.appendChild(el);
+  var anim = el.animate([
+    { transform:"translate(-50%,-50%) scale(.7)", opacity:0 },
+    { transform:"translate(-50%,-90%) scale(1.12)", opacity:1, offset:.3 },
+    { transform:"translate(-50%,-190%) scale(1)", opacity:0 }
+  ], { duration:1500, easing:"cubic-bezier(.2,.7,.4,1)", fill:"forwards" });
+  anim.onfinish = function(){ el.remove(); };
 }
 function celebrate(prize, cost){
   if(prize > 0){
@@ -1376,10 +1587,19 @@ function showResult(t){
               t.prize >= 10000 ? "中大奖了！" :
               t.prize === t.price ? "回本啦" : "中奖啦！";
     box.className = "result show win";
-    box.innerHTML = "<div class='r-big'>"+tag+" +"+money(t.prize)+"</div>"+
+    var repayHtml = "", settleText;
+    if(t.repaid > 0){
+      repayHtml = "<div><span class='repay-line'>奖金还贷 −"+money(t.repaid)+"</span></div>";
+      settleText = t.credited > 0
+        ? "欠款已还清，剩余 "+money(t.credited)+" 进余额"
+        : (t.debtAfter > 0 ? "奖金全部用于还贷，还欠 "+money(t.debtAfter) : "欠款刚好还清");
+    }else{
+      settleText = "奖金已计入 CNY 余额";
+    }
+    box.innerHTML = "<div class='r-big'>"+tag+" +"+money(t.prize)+"</div>"+repayHtml+
       "<div class='r-sub'>全部刮完，揭晓啦 · "+
       (t.symbol && SYMBOLS[t.symbol] ? "刮到「"+SYMBOLS[t.symbol].name+"」幸运符号，不用对号码直接中奖 · " : "")+
-      "奖金已计入 CNY 余额"+
+      settleText+
       (hasNext ? "，还有 "+S.queue.length+" 张等着刮" : "")+"</div>"+actions;
   }else{
     box.className = "result show lose";
@@ -1464,13 +1684,15 @@ function renderImmChrome(){
   var t = S.current;
   if(t){
     $("immTitle").textContent = styleById(t.style).name + " · 面值 " + money(t.price);
-    $("immSub").textContent = "余额 " + money(S.balance) + " · " +
+    $("immSub").textContent = "余额 " + money(S.balance) +
+      (S.debt > 0 ? " · 欠款 " + money(S.debt) : "") + " · " +
       (t.settled ? "已揭晓" :
         "区域 " + zoneDone + "/" + zoneTotal + " · 全部刮完才揭晓") +
       (S.queue.length ? " · 后面还有 " + S.queue.length + " 张" : "");
   }else{
     $("immTitle").textContent = "沉浸刮票";
-    $("immSub").textContent = "余额 " + money(S.balance);
+    $("immSub").textContent = "余额 " + money(S.balance) +
+      (S.debt > 0 ? " · 欠款 " + money(S.debt) : "");
   }
   $("exitImmBtn").textContent = (t && !t.settled) ? "暂存退出" : "退出沉浸";
   $("resumeBtn").className = "resume-bar" +
@@ -1478,18 +1700,78 @@ function renderImmChrome(){
 }
 
 /* ============ 买票流程 ============ */
-function insufficient(){
+/* ============ 高利贷：1000 起贷、10 的倍数、应还 10 倍、无限贷 ============ */
+var LOAN_MIN = 1000, LOAN_MULT = 10;
+var pendingBuy = 0; /* 因余额不足弹贷款时，贷完自动接着买 */
+function parseLoan(){
+  var raw = $("loanInput").value.trim();
+  if(raw === "") return { ok:false, err:"请输入贷款金额，¥1,000 起贷" };
+  if(!/^\d+$/.test(raw)) return { ok:false, err:"贷款金额只能是整数，¥1,000 起贷、必须是 10 的倍数" };
+  var amt = parseInt(raw, 10);
+  if(amt < LOAN_MIN) return { ok:false, err:"¥1,000 起贷，最少贷 ¥1,000" };
+  if(amt % 10 !== 0) return { ok:false, err:"贷款金额必须是 10 的倍数，比如 ¥1,010、¥2,500" };
+  if(amt > 999999999990) return { ok:false, err:"单笔金额太大了，分几次贷吧，反正可以无限贷" };
+  return { ok:true, amt:amt };
+}
+function renderLoanPanel(){
+  var p = parseLoan();
+  var err = $("loanErr");
+  $("loanInput").className = "loan-input" + (p.ok ? "" : " bad");
+  err.className = "loan-err" + (p.ok ? "" : " show");
+  err.textContent = p.ok ? "" : p.err;
+  $("loanConfirm").disabled = !p.ok;
+  var amt = p.ok ? p.amt : 0;
+  $("loanGet").textContent = p.ok ? money(amt) : "—";
+  $("loanOwe").textContent = p.ok ? money(amt*LOAN_MULT) : "—";
+  $("loanTotal").textContent = p.ok ? money(S.debt + amt*LOAN_MULT) : money(S.debt);
+  Array.prototype.forEach.call($("loanChips").children, function(chip){
+    chip.className = "loan-chip" + (p.ok && Number(chip.dataset.amt) === amt ? " on" : "");
+  });
+}
+function openLoan(suggestAmt, reason){
+  if(reason) $("loanDesc").innerHTML = reason;
+  else $("loanDesc").innerHTML = "贷多少到账多少，应还金额是贷款额的 <b>10 倍</b>。可以无限贷、多次贷；刮中奖金先自动还欠款，剩下的才进余额。";
+  if(suggestAmt) $("loanInput").value = suggestAmt;
+  renderLoanPanel();
+  $("loanOverlay").className = "loan-overlay show";
+  setTimeout(function(){ $("loanInput").focus(); $("loanInput").select(); }, 60);
+}
+function closeLoan(){
+  $("loanOverlay").className = "loan-overlay";
+  pendingBuy = 0;
+}
+function confirmLoan(){
+  var p = parseLoan();
+  if(!p.ok){ renderLoanPanel(); return; }
+  var amt = p.amt;
+  S.balance += amt;
+  S.debt += amt * LOAN_MULT;
+  S.borrowed += amt;
+  S.history.unshift({ type:"loan", amount:amt, t:Date.now() });
+  if(S.history.length > 50) S.history.length = 50;
+  var resume = pendingBuy;
+  $("loanOverlay").className = "loan-overlay";
+  pendingBuy = 0;
+  save(); renderAll();
+  sndWin(false); flyNotes(10);
+  floatText("贷款到账 +"+money(amt), "#5eeaa0");
+  if(resume) buy(resume);
+}
+function insufficient(count, cost){
   var pill = $("balancePill");
   pill.classList.remove("shake"); void pill.offsetWidth; pill.classList.add("shake");
-  var btn = $("topupBtn");
-  btn.className = "topup show"; btn.dataset.sticky = "1";
   tone(220,.18,"sine",.12);
-  btn.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"center"});
+  pendingBuy = count;
+  var short = cost - S.balance;
+  var suggest = Math.max(LOAN_MIN, Math.ceil(short/10)*10);
+  openLoan(suggest,
+    "余额 " + money(S.balance) + "，不够买这" + (count>1 ? " "+count+" 张" : "张") +
+    "票（需 " + money(cost) + "）。<br>贷多少到账多少，应还 <b>10 倍</b>；中奖先还欠款，剩下的才进余额。");
 }
 function buy(count){
   if(busy()) return;
   var cost = S.denom * count;
-  if(S.balance < cost){ insufficient(); return; }
+  if(S.balance < cost){ insufficient(count, cost); return; }
   audio(); sndBuy();
   S.balance -= cost; S.spent += cost;
   var tickets = [];
@@ -1517,12 +1799,26 @@ $("exitImmBtn").onclick = function(){
     $("resumeBtn").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"center"});
 };
 $("resumeBtn").onclick = function(){ sndClick(); enterImm(); };
-$("topupBtn").onclick = function(){
-  S.balance += 1000;
-  delete $("topupBtn").dataset.sticky;
-  sndWin(false); flyNotes(10);
-  save(); renderAll();
-};
+$("loanBtn").onclick = function(){ sndClick(); pendingBuy = 0; openLoan(1000); };
+$("loanCancel").onclick = function(){ sndClick(); closeLoan(); };
+$("loanConfirm").onclick = confirmLoan;
+$("loanInput").addEventListener("input", renderLoanPanel);
+$("loanInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ e.preventDefault(); confirmLoan(); }
+});
+Array.prototype.forEach.call($("loanChips").children, function(chip){
+  chip.onclick = function(){
+    sndClick();
+    $("loanInput").value = chip.dataset.amt;
+    renderLoanPanel();
+  };
+});
+$("loanOverlay").addEventListener("click", function(e){
+  if(e.target === $("loanOverlay")) closeLoan();
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && $("loanOverlay").className.indexOf("show") >= 0) closeLoan();
+});
 function renderSoundBtn(){ $("soundBtn").textContent = S.sound ? "音效 开" : "音效 关"; }
 $("soundBtn").onclick = function(){
   S.sound = !S.sound;
@@ -1536,17 +1832,16 @@ $("resetBtn").onclick = function(){
     $("resetBtn").textContent = "确定清空？再点一次确认";
     resetTimer = setTimeout(function(){
       resetArmed = false;
-      $("resetBtn").textContent = "清空记录并重置余额为 ¥1,000";
+      $("resetBtn").textContent = "清空记录、欠款清零并重置余额为 ¥1,000";
     }, 3000);
     return;
   }
   clearTimeout(resetTimer); resetArmed = false;
-  $("resetBtn").textContent = "清空记录并重置余额为 ¥1,000";
+  $("resetBtn").textContent = "清空记录、欠款清零并重置余额为 ¥1,000";
   var keepSound = S.sound, keepDenom = S.denom, keepStyle = S.style;
   S = freshState(); S.sound = keepSound; S.denom = keepDenom; S.style = keepStyle;
   immersive = false; document.body.classList.remove("immersive");
   displayBalance = 1000;
-  delete $("topupBtn").dataset.sticky;
   $("result").className = "result"; $("result").innerHTML = "";
   save(); renderAll(); renderTicket(); sndClick();
 };
