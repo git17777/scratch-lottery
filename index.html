@@ -709,7 +709,7 @@
 <script>
 (function(){
 "use strict";
-/* ============ 票面方案与奖级（返奖率约 64.6%，贴近真实即开票） ============ */
+/* ============ 票面方案与奖级（大奖即 ¥1,000 及以上奖级，概率为原基础值的 5 倍） ============ */
 var PLANS = {
   5:  { price:5,  theme:"好运连连", top:100000,  topProb:0.00005, lucky:2, cells:6,
         c1:"#12805a", c2:"#083f2c" },
@@ -745,10 +745,9 @@ function styleById(id){
   return STYLES[1];
 }
 /* 幸运符号：刮到即中该格奖金，不用对号码。
-   符号中奖率定为每张 17%（不更高）：总中奖率约 22.6%，
-   即中奖票中约 75% 以幸运符号形式中奖、约 25% 以号码对中形式中奖，
-   连刮 10 张至少刮到一张符号的概率约 84%。
-   奖级分布不变，综合返奖率保持约 64.6%。锦鲤占符号的一半，其余按样式。 */
+   符号中奖率保持每张 17% 不变，连刮 10 张至少刮到一张符号的概率约 84%。
+   大奖加倍后总中奖率上升，符号占中奖票的比例相应下降，
+   但每张票的符号中奖率仍恰为 17%。锦鲤占符号的一半，其余按样式。 */
 var SYMBOL_RATE = 17;
 var SYMBOLS = {
   koi:   { name:"锦鲤", svg:"<svg viewBox='0 0 72 44' role='img' aria-label='锦鲤'><path d='M16 22 L3 9 Q8 22 3 35 Z' fill='#e85d1f'/><path d='M13 22 Q28 5 52 9 Q67 13 69 22 Q67 31 52 35 Q28 39 13 22Z' fill='#f2762e'/><ellipse cx='38' cy='27' rx='15' ry='7' fill='#fff3e0' opacity='.85'/><circle cx='30' cy='16' r='5.5' fill='#c1272d'/><circle cx='46' cy='28' r='4' fill='#c1272d'/><path d='M34 32 Q40 40 48 38 Q42 33 38 30Z' fill='#e85d1f'/><path d='M55 12 Q60 22 55 32' fill='none' stroke='#c24e12' stroke-width='2.4'/><circle cx='60' cy='18' r='3.4' fill='#fff'/><circle cx='60.8' cy='18' r='1.9' fill='#33241a'/></svg>" },
@@ -779,14 +778,28 @@ var BASE_TIERS = [
   { mult:500,  prob:0.007  },
   { mult:2000, prob:0.0015 }
 ];
+/* 大奖：奖金 ¥1,000 及以上的每个奖级（含最高奖），每张概率提高到原来的 5 倍。
+   ¥1,000 以下奖级概率不变，增加的概率全部由未中奖档让出（小奖不削减）。
+   新总中奖率 / 返奖率：¥5 票 22.63775% / 94.6%，¥10 票 22.7777% / 108.6%，
+   ¥20 票 23.2176% / 130.6%，¥50 票 24.41775% / 154.6%。 */
+var BIG_PRIZE_MIN = 1000;
+var BIG_PRIZE_MULTIPLIER = 5;
+function boostedProb(prize, prob){
+  return prize >= BIG_PRIZE_MIN ? prob * BIG_PRIZE_MULTIPLIER : prob;
+}
 function tiersFor(price){
   var plan = PLANS[price];
-  var winProb = BASE_TIERS.reduce(function(s,t){ return s+t.prob; },0) + plan.topProb;
+  var boosted = BASE_TIERS.map(function(t){
+    var prize = t.mult * price;
+    return { prize:prize, prob:boostedProb(prize, t.prob) };
+  });
+  var topProb = boostedProb(plan.top, plan.topProb);
+  var winProb = boosted.reduce(function(s,t){ return s+t.prob; },0) + topProb;
   var tiers = [{ prize:0, prob:100-winProb }];
-  /* 各奖级按同一比例分出符号中奖，符号中奖率合计恰为每张 SYMBOL_RATE% */
+  /* 各奖级按同一比例分出符号中奖，符号中奖率合计恰为每张 SYMBOL_RATE%（17%，不变） */
   var symShare = SYMBOL_RATE / winProb;
-  BASE_TIERS.forEach(function(t){ tiers.push({ prize:t.mult*price, prob:t.prob, symProb:t.prob*symShare }); });
-  tiers.push({ prize:plan.top, prob:plan.topProb, symProb:plan.topProb*symShare, top:true });
+  boosted.forEach(function(t){ tiers.push({ prize:t.prize, prob:t.prob, symProb:t.prob*symShare }); });
+  tiers.push({ prize:plan.top, prob:topProb, symProb:topProb*symShare, top:true });
   return tiers;
 }
 function winRateFor(price){
